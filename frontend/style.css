@@ -91,6 +91,36 @@ button {
   background-color: #eee;
 }
 
+.cell.symbol-x {
+  color: #1f4e79;
+}
+
+.cell.symbol-o {
+  color: #a61c1c;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none;
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.scoreboard p {
+  margin: 0;
+  padding: 6px;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+}
+
 .message {
   padding: 8px;
   background-color: #f9f9f9;
