@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe (SE Project)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <h1>Tic-Tac-Toe</h1>
+    <p class="subtitle">SE Project - Group 10</p>
+
+    <!-- Day 1 setup: simple UI placeholders. Full UI behavior comes next days. -->
+    <div class="panel">
+      <h2>Game Setup</h2>
+
+      <label for="mode">Mode</label>
+      <select id="mode">
+        <option value="PVP">Player vs Player (PvP)</option>
+        <option value="PVAI">Player vs AI (PvAI)</option>
+      </select>
+
+      <label for="player1Name">Player 1 Name</label>
+      <input id="player1Name" type="text" placeholder="Player 1" maxlength="20">
+
+      <label for="player1Symbol">Player 1 Symbol</label>
+      <select id="player1Symbol">
+        <option value="X">X</option>
+        <option value="O">O</option>
+      </select>
+
+      <label for="player2Name">Player 2 Name (PvP only)</label>
+      <input id="player2Name" type="text" placeholder="Player 2" maxlength="20">
+
+      <button id="createGameBtn" type="button">Create Game</button>
+      <p class="note">Day 1: API client + mock setup. Buttons will be fully connected in next days.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Game Status</h2>
+      <p id="statusText">No game yet.</p>
+      <p id="turnText">Turn: -</p>
+      <p id="sessionText">Session: -</p>
+    </div>
+
+    <div class="panel">
+      <h2>Board</h2>
+      <div id="board" class="board">
+        <!-- 9 cells (3x3). app.js will fill/use them later -->
+        <button class="cell" data-row="0" data-col="0"></button>
+        <button class="cell" data-row="0" data-col="1"></button>
+        <button class="cell" data-row="0" data-col="2"></button>
+        <button class="cell" data-row="1" data-col="0"></button>
+        <button class="cell" data-row="1" data-col="1"></button>
+        <button class="cell" data-row="1" data-col="2"></button>
+        <button class="cell" data-row="2" data-col="0"></button>
+        <button class="cell" data-row="2" data-col="1"></button>
+        <button class="cell" data-row="2" data-col="2"></button>
+      </div>
+      <button id="restartBtn" type="button">Restart Game</button>
+    </div>
+
+    <div class="panel">
+      <h2>Scoreboard</h2>
+      <p id="scoreX">X Wins: 0</p>
+      <p id="scoreO">O Wins: 0</p>
+      <p id="scoreDraws">Draws: 0</p>
+    </div>
+
+    <div class="panel">
+      <h2>Message</h2>
+      <p id="messageText" class="message">Ready.</p>
+    </div>
+  </div>
+
+  <!-- Load mock data first, then API client, then app -->
+  <script src="mock-data.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
