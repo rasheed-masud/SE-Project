@@ -11,7 +11,7 @@
     <h1>Tic-Tac-Toe</h1>
     <p class="subtitle">SE Project - Group 10</p>
 
-    <!-- Day 1 setup: simple UI placeholders. Full UI behavior comes next days. -->
+    <!-- Day 2 UI shell: complete layout powered by mock data -->
     <div class="panel">
       <h2>Game Setup</h2>
 
@@ -30,15 +30,19 @@
         <option value="O">O</option>
       </select>
 
-      <label for="player2Name">Player 2 Name (PvP only)</label>
-      <input id="player2Name" type="text" placeholder="Player 2" maxlength="20">
+      <div id="player2Group">
+        <label for="player2Name">Player 2 Name (PvP only)</label>
+        <input id="player2Name" type="text" placeholder="Player 2" maxlength="20">
+      </div>
 
       <button id="createGameBtn" type="button">Create Game</button>
-      <p class="note">Day 1: API client + mock setup. Buttons will be fully connected in next days.</p>
+      <p class="note">Day 2 UI shell: all sections shown using mock data.</p>
     </div>
 
     <div class="panel">
       <h2>Game Status</h2>
+      <p id="modeText">Mode: -</p>
+      <p id="playersText">Players: -</p>
       <p id="statusText">No game yet.</p>
       <p id="turnText">Turn: -</p>
       <p id="sessionText">Session: -</p>
@@ -58,14 +62,17 @@
         <button class="cell" data-row="2" data-col="1"></button>
         <button class="cell" data-row="2" data-col="2"></button>
       </div>
-      <button id="restartBtn" type="button">Restart Game</button>
+      <button id="restartBtn" type="button" disabled>Restart Game</button>
     </div>
 
     <div class="panel">
       <h2>Scoreboard</h2>
-      <p id="scoreX">X Wins: 0</p>
-      <p id="scoreO">O Wins: 0</p>
-      <p id="scoreDraws">Draws: 0</p>
+      <div class="scoreboard">
+        <p id="scoreX">X Wins: 0</p>
+        <p id="scoreO">O Wins: 0</p>
+        <p id="scoreDraws">Draws: 0</p>
+        <p id="scoreTotal">Games Played: 0</p>
+      </div>
     </div>
 
     <div class="panel">

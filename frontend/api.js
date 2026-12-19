@@ -56,30 +56,20 @@ function getMockResponse(path, body) {
 
   if (path === "/api/createGame") {
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
-    response.mode = body.mode || "PVP";
-    response.players.X.name = body.player1Name || "Player 1";
-    response.players.X.symbol = body.player1Symbol || "X";
+    var mode = body.mode || "PVP";
+    var p1Name = (body.player1Name || "").trim() || "Player 1";
+    var p1Symbol = body.player1Symbol === "O" ? "O" : "X";
+    var p2Name = mode === "PVAI" ? "Computer" : ((body.player2Name || "").trim() || "Player 2");
+    var p2IsComputer = mode === "PVAI";
 
-    if (response.mode === "PVAI") {
-      response.players.O.name = "Computer";
-      response.players.O.isComputer = true;
-      response.players.X.isComputer = false;
-      if (response.players.X.symbol === "O") {
-        response.players.X.name = body.player1Name || "Player 1";
-        response.players.O.name = "Computer";
-        response.players.O.symbol = "X";
-        response.players.X.symbol = "O";
-        response.currentTurn = "X";
-      }
+    response.mode = mode;
+
+    if (p1Symbol === "X") {
+      response.players.X = { name: p1Name, symbol: "X", isComputer: false };
+      response.players.O = { name: p2Name, symbol: "O", isComputer: p2IsComputer };
     } else {
-      response.players.O.name = body.player2Name || "Player 2";
-      response.players.O.isComputer = false;
-      if (body.player1Symbol === "O") {
-        response.players.X.symbol = "O";
-        response.players.O.symbol = "X";
-        response.players.X.name = body.player2Name || "Player 2";
-        response.players.O.name = body.player1Name || "Player 1";
-      }
+      response.players.X = { name: p2Name, symbol: "X", isComputer: p2IsComputer };
+      response.players.O = { name: p1Name, symbol: "O", isComputer: false };
     }
   } else if (path === "/api/submitMove") {
     response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));

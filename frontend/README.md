@@ -10,6 +10,13 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Added API client (`api.js`) with `USE_MOCK_DATA = true`
 - Added simple app script (`app.js`)
 
+## Day 2 (done)
+- Completed UI shell with mode select (PvP/PvAI), player/symbol form, 3x3 board, status/turn, players, scoreboard (`xWins`, `oWins`, `draws`, `finishedGames`), and restart button
+- Hid Player 2 Name input automatically when PvAI mode is selected
+- Added simple X/O colors and disabled state for Restart button before a game starts
+- Fixed mock `createGame` response in `api.js` so `players.X` and `players.O` (including `isComputer`) match backend `JsonUtil.gameStateJson` when Player 1 picks `O`
+- Loaded mock data on startup so the full UI shell is visible immediately
+
 ## How to run (simple)
 1. Open `frontend/index.html` in a browser.
 2. Click **Create Game**.
