@@ -1,5 +1,6 @@
 var API_BASE_URL = "http://localhost:8080";
 var USE_MOCK_DATA = true;
+var mockGameState = null;
 
 function setUseMockData(value) {
   USE_MOCK_DATA = value;
@@ -71,11 +72,28 @@ function getMockResponse(path, body) {
       response.players.X = { name: p2Name, symbol: "X", isComputer: p2IsComputer };
       response.players.O = { name: p1Name, symbol: "O", isComputer: false };
     }
+    mockGameState = response;
   } else if (path === "/api/submitMove") {
+    if (!mockGameState) {
+      mockGameState = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    }
     response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));
-    response.sessionId = body.sessionId || response.sessionId;
+    var row = Number(body.row);
+    var col = Number(body.col);
+    if (row >= 0 && row <= 2 && col >= 0 && col <= 2) {
+      response.board = JSON.parse(JSON.stringify(mockGameState.board));
+      response.board[row][col] = body.symbol;
+      response.currentTurn = body.symbol === "X" ? "O" : "X";
+      response.mode = mockGameState.mode;
+      response.players = mockGameState.players;
+      response.scoreboard = mockGameState.scoreboard;
+      response.sessionId = body.sessionId || mockGameState.sessionId;
+      mockGameState = response;
+    }
   } else if (path === "/api/getState") {
-    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response = mockGameState
+      ? JSON.parse(JSON.stringify(mockGameState))
+      : JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     response.sessionId = body.sessionId || response.sessionId;
   } else if (path === "/api/restartGame") {
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));

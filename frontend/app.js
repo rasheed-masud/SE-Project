@@ -43,6 +43,13 @@ function formatStatus(status) {
   return status || "-";
 }
 
+function isCellDisabled(row, col) {
+  if (!currentGameState || currentGameState.status !== "IN_PROGRESS") return true;
+  if (currentGameState.board[row][col]) return true;
+  var currentPlayer = currentGameState.players && currentGameState.players[currentGameState.currentTurn];
+  return !!(currentPlayer && currentPlayer.isComputer);
+}
+
 function togglePlayer2Input() {
   if (modeSelect.value === "PVAI") {
     player2Group.classList.add("hidden");
@@ -81,15 +88,26 @@ function updateScreen(gameState) {
     var col = Number(cell.getAttribute("data-col"));
     var value = gameState.board[row][col];
     cell.textContent = value;
-    cell.classList.remove("symbol-x", "symbol-o");
+    cell.disabled = isCellDisabled(row, col);
+    cell.classList.remove("symbol-x", "symbol-o", "winning-cell");
     if (value === "X") {
       cell.classList.add("symbol-x");
     } else if (value === "O") {
       cell.classList.add("symbol-o");
     }
+    var line = gameState.winningLine || [];
+    for (var j = 0; j < line.length; j++) {
+      if (line[j][0] === row && line[j][1] === col) {
+        cell.classList.add("winning-cell");
+      }
+    }
   }
 
-  showMessage("Game loaded. (Day 2 UI shell: using mock data)");
+  if (gameState.status === "IN_PROGRESS") {
+    showMessage("Turn: " + gameState.currentTurn + ". Click an empty cell.");
+  } else {
+    showMessage(formatStatus(gameState.status) + ". Restart to play again.");
+  }
 }
 
 function handleCreateGame() {
@@ -118,9 +136,21 @@ function handleCellClick(event) {
     showMessage("Please create a game first.");
     return;
   }
+  if (isCellDisabled(row, col)) {
+    showMessage("That cell is not available.");
+    return;
+  }
 
-  // Day 1: just show which cell was clicked. Real submitMove hookup comes on Day 5.
-  showMessage("Cell clicked: row " + row + ", col " + col + ". (Move API will be connected on Day 5)");
+  var symbol = currentGameState.currentTurn;
+  showMessage("Sending move...");
+  submitMove(currentSessionId, symbol, row, col).then(function (response) {
+    if (response.success) {
+      updateScreen(response);
+      showMessage("Move sent: " + symbol + " at row " + row + ", col " + col);
+    } else {
+      showError(response.error);
+    }
+  });
 }
 
 function handleRestart() {
@@ -143,9 +173,9 @@ function setup() {
   }
 
   togglePlayer2Input();
-  // Show a mock game immediately so the Day 2 UI shell is easy to review.
+  // Show a mock game immediately so the board is easy to review.
   updateScreen(MOCK_DATA.createGameResponse);
-  showMessage("Ready. Day 2 UI shell loaded with mock data.");
+  showMessage("Ready. Day 3: click an empty cell to send a move.");
 }
 
 setup();
