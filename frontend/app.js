@@ -1,5 +1,6 @@
 var currentSessionId = null;
 var currentGameState = null;
+var isRequestPending = false;
 
 var modeSelect = document.getElementById("mode");
 var player1NameInput = document.getElementById("player1Name");
@@ -111,14 +112,18 @@ function updateScreen(gameState) {
 }
 
 function handleCreateGame() {
+  if (isRequestPending) return;
+
   var mode = modeSelect.value;
   var player1Name = player1NameInput.value;
   var player1Symbol = player1SymbolSelect.value;
   var player2Name = player2NameInput.value;
 
+  isRequestPending = true;
   showMessage("Creating game...");
 
   createGame(mode, player1Name, player1Symbol, player2Name).then(function (response) {
+    isRequestPending = false;
     if (response.success) {
       updateScreen(response);
     } else {
@@ -128,6 +133,8 @@ function handleCreateGame() {
 }
 
 function handleCellClick(event) {
+  if (isRequestPending) return;
+
   var cell = event.target;
   var row = Number(cell.getAttribute("data-row"));
   var col = Number(cell.getAttribute("data-col"));
@@ -142,11 +149,12 @@ function handleCellClick(event) {
   }
 
   var symbol = currentGameState.currentTurn;
+  isRequestPending = true;
   showMessage("Sending move...");
   submitMove(currentSessionId, symbol, row, col).then(function (response) {
+    isRequestPending = false;
     if (response.success) {
       updateScreen(response);
-      showMessage("Move sent: " + symbol + " at row " + row + ", col " + col);
     } else {
       showError(response.error);
     }
@@ -154,13 +162,24 @@ function handleCellClick(event) {
 }
 
 function handleRestart() {
+  if (isRequestPending) return;
+
   if (!currentSessionId) {
     showMessage("Please create a game first.");
     return;
   }
 
-  // Day 1: simple placeholder. Real restart hookup comes on Day 5.
-  showMessage("Restart will be connected on Day 5. (Session: " + currentSessionId + ")");
+  isRequestPending = true;
+  showMessage("Restarting game...");
+  restartGame(currentSessionId).then(function (response) {
+    isRequestPending = false;
+    if (response.success) {
+      updateScreen(response);
+      showMessage("Game restarted. Turn: " + response.currentTurn + ".");
+    } else {
+      showError(response.error);
+    }
+  });
 }
 
 function setup() {
@@ -175,7 +194,7 @@ function setup() {
   togglePlayer2Input();
   // Show a mock game immediately so the board is easy to review.
   updateScreen(MOCK_DATA.createGameResponse);
-  showMessage("Ready. Day 3: click an empty cell to send a move.");
+  showMessage("Ready. Click an empty cell to make a move.");
 }
 
 setup();
