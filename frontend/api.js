@@ -52,6 +52,39 @@ function sendApiRequest(path, body) {
   });
 }
 
+function findMockWinningLine(board, symbol) {
+  var lines = [
+    [[0, 0], [0, 1], [0, 2]],
+    [[1, 0], [1, 1], [1, 2]],
+    [[2, 0], [2, 1], [2, 2]],
+    [[0, 0], [1, 0], [2, 0]],
+    [[0, 1], [1, 1], [2, 1]],
+    [[0, 2], [1, 2], [2, 2]],
+    [[0, 0], [1, 1], [2, 2]],
+    [[0, 2], [1, 1], [2, 0]]
+  ];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (
+      board[line[0][0]][line[0][1]] === symbol &&
+      board[line[1][0]][line[1][1]] === symbol &&
+      board[line[2][0]][line[2][1]] === symbol
+    ) {
+      return line;
+    }
+  }
+  return null;
+}
+
+function isMockBoardFull(board) {
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 3; c++) {
+      if (!board[r][c]) return false;
+    }
+  }
+  return true;
+}
+
 function getMockResponse(path, body) {
   var response = null;
 
@@ -77,27 +110,64 @@ function getMockResponse(path, body) {
     if (!mockGameState) {
       mockGameState = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     }
-    response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));
     var row = Number(body.row);
     var col = Number(body.col);
-    if (row >= 0 && row <= 2 && col >= 0 && col <= 2) {
-      response.board = JSON.parse(JSON.stringify(mockGameState.board));
-      response.board[row][col] = body.symbol;
-      response.currentTurn = body.symbol === "X" ? "O" : "X";
-      response.mode = mockGameState.mode;
-      response.players = mockGameState.players;
-      response.scoreboard = mockGameState.scoreboard;
-      response.sessionId = body.sessionId || mockGameState.sessionId;
-      mockGameState = response;
+    if (
+      mockGameState.status !== "IN_PROGRESS" ||
+      row < 0 || row > 2 || col < 0 || col > 2 ||
+      mockGameState.board[row][col]
+    ) {
+      response = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
+      response.error.code = "INVALID_MOVE";
+      response.error.status = 400;
+      response.error.message = "That move is not valid.";
+      return Promise.resolve(response);
     }
+
+    response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));
+    response.board = JSON.parse(JSON.stringify(mockGameState.board));
+    response.board[row][col] = body.symbol;
+    response.mode = mockGameState.mode;
+    response.players = JSON.parse(JSON.stringify(mockGameState.players));
+    response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
+    response.sessionId = body.sessionId || mockGameState.sessionId;
+
+    var winningLine = findMockWinningLine(response.board, body.symbol);
+    if (winningLine) {
+      response.status = body.symbol === "X" ? "X_WON" : "O_WON";
+      response.winningLine = winningLine;
+      response.currentTurn = body.symbol;
+      response.scoreboard.finishedGames += 1;
+      if (body.symbol === "X") {
+        response.scoreboard.xWins += 1;
+      } else {
+        response.scoreboard.oWins += 1;
+      }
+    } else if (isMockBoardFull(response.board)) {
+      response.status = "DRAW";
+      response.winningLine = [];
+      response.currentTurn = body.symbol;
+      response.scoreboard.finishedGames += 1;
+      response.scoreboard.draws += 1;
+    } else {
+      response.status = "IN_PROGRESS";
+      response.winningLine = [];
+      response.currentTurn = body.symbol === "X" ? "O" : "X";
+    }
+    mockGameState = response;
   } else if (path === "/api/getState") {
     response = mockGameState
       ? JSON.parse(JSON.stringify(mockGameState))
       : JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     response.sessionId = body.sessionId || response.sessionId;
   } else if (path === "/api/restartGame") {
+    var previous = mockGameState || MOCK_DATA.createGameResponse;
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
-    response.sessionId = body.sessionId || response.sessionId;
+    response.sessionId = body.sessionId || previous.sessionId;
+    response.mode = previous.mode;
+    response.players = JSON.parse(JSON.stringify(previous.players));
+    response.scoreboard = JSON.parse(JSON.stringify(previous.scoreboard));
+    mockGameState = response;
   } else if (path === "/api/configurePlayers") {
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     response.sessionId = body.sessionId || response.sessionId;

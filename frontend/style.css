@@ -150,10 +150,20 @@ button:hover:not(:disabled) {
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 
+.cell.symbol-x:disabled,
+.cell.symbol-o:disabled {
+  opacity: 1;
+}
+
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
+}
+
+#restartBtn {
+  display: block;
+  margin: 12px auto 0;
 }
 
 .hidden {
