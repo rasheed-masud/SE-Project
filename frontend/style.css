@@ -1,53 +1,72 @@
 /* Very simple beginner-friendly styles */
 
+:root {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
-  color: #222;
+  background: linear-gradient(135deg, #eef2ff, #f8fafc);
+  color: var(--ink);
+  min-height: 100vh;
 }
 
 .page {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 10px;
+  max-width: 760px;
+  margin: 32px auto;
+  padding: 24px;
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
 }
 
 h1 {
-  margin-bottom: 5px;
+  margin: 0 0 4px;
   text-align: center;
+  font-size: 34px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
 }
 
 .subtitle {
-  margin-top: 0;
+  margin: 0 0 22px;
   text-align: center;
-  color: #555;
+  color: var(--muted);
 }
 
 .panel {
   background-color: #ffffff;
-  border: 1px solid #ccc;
-  padding: 12px;
-  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 h2 {
-  margin-top: 0;
-  font-size: 20px;
+  margin: 0 0 12px;
+  font-size: 18px;
 }
 
 label {
   display: block;
-  margin-top: 8px;
-  margin-bottom: 4px;
+  margin-top: 10px;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #374151;
 }
 
 input,
 select,
 button {
   font-size: 16px;
-  padding: 8px;
+  padding: 9px 10px;
 }
 
 input,
@@ -55,57 +74,86 @@ select {
   width: 100%;
   max-width: 320px;
   box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.2);
+  border-color: var(--accent);
 }
 
 button {
   cursor: pointer;
-  margin-top: 10px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: bold;
+  padding: 10px 16px;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--accent-dark);
+  transform: translateY(-1px);
 }
 
 .note {
-  color: #555;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 10px 0 0;
 }
 
 /* 3x3 board */
 .board {
   display: grid;
-  grid-template-columns: repeat(3, 80px);
-  grid-template-rows: repeat(3, 80px);
-  gap: 5px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  grid-template-columns: repeat(3, 84px);
+  grid-template-rows: repeat(3, 84px);
+  gap: 7px;
+  width: max-content;
+  margin: 14px auto;
 }
 
 .cell {
-  width: 80px;
-  height: 80px;
-  font-size: 32px;
+  width: 84px;
+  height: 84px;
+  font-size: 34px;
   font-weight: bold;
-  background-color: #fafafa;
-  border: 1px solid #888;
+  border: 2px solid #dbe3ef;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  color: var(--ink);
   margin-top: 0;
+  padding: 0;
 }
 
-.cell:hover {
-  background-color: #eee;
+.cell:hover:not(:disabled) {
+  background-color: #eff6ff;
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .cell.symbol-x {
-  color: #1f4e79;
+  color: var(--accent);
 }
 
 .cell.symbol-o {
-  color: #a61c1c;
+  color: #dc2626;
 }
 
 .cell.winning-cell {
-  background-color: #fff2a8;
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
 }
 
 .hidden {
@@ -114,26 +162,36 @@ button:disabled {
 
 .scoreboard {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .scoreboard p {
   margin: 0;
-  padding: 6px;
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
+  padding: 10px;
+  background-color: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: bold;
 }
 
 .message {
-  padding: 8px;
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
+  padding: 10px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1e3a8a;
+  font-weight: bold;
   min-height: 20px;
 }
 
 /* Small screens */
 @media (max-width: 500px) {
+  .page {
+    margin: 12px;
+    padding: 16px;
+  }
+
   .board {
     grid-template-columns: repeat(3, 70px);
     grid-template-rows: repeat(3, 70px);
@@ -142,5 +200,6 @@ button:disabled {
   .cell {
     width: 70px;
     height: 70px;
+    font-size: 28px;
   }
 }
