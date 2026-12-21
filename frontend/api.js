@@ -1,6 +1,7 @@
 var API_BASE_URL = "http://localhost:8080";
-var USE_MOCK_DATA = true;
+var USE_MOCK_DATA = window.location.search.indexOf("live=1") === -1;
 var mockGameState = null;
+var mockSessionCounter = 1;
 
 function setUseMockData(value) {
   USE_MOCK_DATA = value;
@@ -85,26 +86,58 @@ function isMockBoardFull(board) {
   return true;
 }
 
+function buildMockPlayers(mode, player1Name, player1Symbol, player2Name) {
+  var p1Name = (player1Name || "").trim() || "Player 1";
+  var p1Symbol = player1Symbol === "O" ? "O" : "X";
+  var p2IsComputer = mode === "PVAI";
+  var p2Name = p2IsComputer ? "Computer" : ((player2Name || "").trim() || "Player 2");
+
+  if (p1Name.toLowerCase() === p2Name.toLowerCase()) {
+    return null;
+  }
+
+  if (p1Symbol === "X") {
+    return {
+      X: { name: p1Name, symbol: "X", isComputer: false },
+      O: { name: p2Name, symbol: "O", isComputer: p2IsComputer }
+    };
+  }
+  return {
+    X: { name: p2Name, symbol: "X", isComputer: p2IsComputer },
+    O: { name: p1Name, symbol: "O", isComputer: false }
+  };
+}
+
+function hasMockAnyMove(board) {
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 3; c++) {
+      if (board[r][c]) return true;
+    }
+  }
+  return false;
+}
+
+function buildMockError(code, status, message) {
+  var err = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
+  err.error.code = code;
+  err.error.status = status;
+  err.error.message = message;
+  return err;
+}
+
 function getMockResponse(path, body) {
   var response = null;
 
   if (path === "/api/createGame") {
-    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     var mode = body.mode || "PVP";
-    var p1Name = (body.player1Name || "").trim() || "Player 1";
-    var p1Symbol = body.player1Symbol === "O" ? "O" : "X";
-    var p2Name = mode === "PVAI" ? "Computer" : ((body.player2Name || "").trim() || "Player 2");
-    var p2IsComputer = mode === "PVAI";
-
-    response.mode = mode;
-
-    if (p1Symbol === "X") {
-      response.players.X = { name: p1Name, symbol: "X", isComputer: false };
-      response.players.O = { name: p2Name, symbol: "O", isComputer: p2IsComputer };
-    } else {
-      response.players.X = { name: p2Name, symbol: "X", isComputer: p2IsComputer };
-      response.players.O = { name: p1Name, symbol: "O", isComputer: false };
+    var players = buildMockPlayers(mode, body.player1Name, body.player1Symbol, body.player2Name);
+    if (!players) {
+      return Promise.resolve(buildMockError("INVALID_NAME", 400, "Player names must be different."));
     }
+    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response.sessionId = "mock-session-" + (++mockSessionCounter);
+    response.mode = mode;
+    response.players = players;
     mockGameState = response;
   } else if (path === "/api/submitMove") {
     if (!mockGameState) {
@@ -135,6 +168,7 @@ function getMockResponse(path, body) {
     var winningLine = findMockWinningLine(response.board, body.symbol);
     if (winningLine) {
       response.status = body.symbol === "X" ? "X_WON" : "O_WON";
+      response.winner = body.symbol;
       response.winningLine = winningLine;
       response.currentTurn = body.symbol;
       response.scoreboard.finishedGames += 1;
@@ -145,12 +179,14 @@ function getMockResponse(path, body) {
       }
     } else if (isMockBoardFull(response.board)) {
       response.status = "DRAW";
+      response.winner = null;
       response.winningLine = [];
       response.currentTurn = body.symbol;
       response.scoreboard.finishedGames += 1;
       response.scoreboard.draws += 1;
     } else {
       response.status = "IN_PROGRESS";
+      response.winner = null;
       response.winningLine = [];
       response.currentTurn = body.symbol === "X" ? "O" : "X";
     }
@@ -169,8 +205,27 @@ function getMockResponse(path, body) {
     response.scoreboard = JSON.parse(JSON.stringify(previous.scoreboard));
     mockGameState = response;
   } else if (path === "/api/configurePlayers") {
+    if (!mockGameState) {
+      return Promise.resolve(buildMockError("GAME_NOT_FOUND", 404, "Game session not found."));
+    }
+    if (hasMockAnyMove(mockGameState.board)) {
+      return Promise.resolve(buildMockError("GAME_ALREADY_STARTED", 409, "Cannot configure players after moves have been made."));
+    }
+    var updatedPlayers = buildMockPlayers(
+      mockGameState.mode,
+      body.player1Name,
+      body.player1Symbol,
+      body.player2Name
+    );
+    if (!updatedPlayers) {
+      return Promise.resolve(buildMockError("INVALID_NAME", 400, "Player names must be different."));
+    }
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
-    response.sessionId = body.sessionId || response.sessionId;
+    response.sessionId = body.sessionId || mockGameState.sessionId;
+    response.mode = mockGameState.mode;
+    response.players = updatedPlayers;
+    response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
+    mockGameState = response;
   } else {
     response = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
     response.error.code = "UNSUPPORTED_OPERATION";

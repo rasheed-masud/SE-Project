@@ -101,6 +101,22 @@ button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #eff6ff;
+}
+
 .note {
   color: var(--muted);
   font-size: 13px;
