@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Day | Day 4 of the Sprint 4 execution plan |
+| Day | Day 4 of the Sprint 4 execution plan (D5 Day 4: `I3`/`I5` in progress, `I4` reaches `M3`, other task `O3`: mid-sprint meeting) |
 | Date | 21 December 2026 |
 | Author | Muhammad Ahmad Qaim (Roll No. 51) |
 | Contribution area | Frontend game-flow integration, live session persistence, HTTP API server, AI move selection fix |
@@ -10,18 +10,22 @@
 
 ## 1. Objective
 
-Connect the remaining setup/refresh operations in the UI and make the backend reachable over
-HTTP so the frontend can switch from mock data to the real service. This completes the Day 4 item
-of the execution plan ("Hook Create/Configure/GetState; show session/player names/symbols/
-scoreboard") and the D5 task `I6` for those operations.
+Connect the setup/refresh operations in the UI and make the backend reachable over HTTP so the
+frontend can switch from mock data to the real service. This completes the Day 4 item of
+`PROJECT_EXECUTION_PLAN.md` ("Hook Create/Configure/GetState; show session/player names/symbols/
+scoreboard") and the D5 `I4` milestone `M3` (frontend completed against the mock API). It is an
+**early partial implementation of `I6`**: D5 schedules `I6` on Days 5–6 with milestone `M4` at the
+end of Day 6, so full frontend–backend connection and E2E verification remain open.
 
-## 2. Requirements covered
+## 2. Requirements covered (D2 → D3 traceability)
 
-* `REQ-GAME-2` — Configure Players can change names/symbols before any move is made.
-* `REQ-GAME-6.1` — AI opponent selection corrected and AI first move handled consistently.
-* `REQ-ADMIN-1` / `REQ-ADMIN-2` — all five operations exposed through one JSON API with
-  uniform error responses.
-* D5 `I6` — mock API replaced by the real API in live mode; CORS enabled for a separately served frontend.
+| D2 user requirement | D3 system requirement | Day 4 treatment |
+| --- | --- | --- |
+| `REQ-GAME-2` Names/symbols | `REQ-GAME-2.1` | Configure Players wired; `GAME_ALREADY_STARTED` and duplicate-name validation mirrored in mock |
+| `REQ-GAME-6` AI opponent | `REQ-GAME-6.1`, `6.1b` | Blocking branch fixed; AI-first and AI-reply behaviour preserved |
+| `REQ-GAME-5` Scoreboard | `REQ-GAME-5.2` | Scoreboard shown and kept across configure/refresh/restart responses |
+| `REQ-ADMIN-1` Server state | `REQ-ADMIN-1.1`, `1.1a` | `getState` wired; saved `sessionId` restores state after page reload |
+| `REQ-ADMIN-2` Errors | `REQ-ADMIN-2.1`, `2.1a` | All five endpoints return the structured success/error JSON shape |
 
 ## 3. Backend changes
 
@@ -35,14 +39,15 @@ scoreboard") and the D5 task `I6` for those operations.
 * Returns `200` plus `JsonUtil.gameStateJson(session)` on success; maps `GameException` to its
   `ErrorCode` HTTP status and unexpected runtime failures to `MALFORMED_REQUEST`.
 * Adds CORS headers `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: POST, OPTIONS`,
-  `Access-Control-Allow-Headers: Content-Type`.
+  `Access-Control-Allow-Headers: Content-Type`. This is development-wide access; D6 Test `3.5`
+  (`NFR-PORT-2`) still requires verification against configured origins.
 
 ### `src/tictactoe/ai/AIOpponent.java` (fix)
 
 The "block opponent win" branch previously evaluated a copied board with
 `rules.evaluateBoard(...)`. It now uses a dedicated `hasThreeInARow(copy, opponent)` helper that
 checks the eight winning lines directly. This avoids relying on full board-state validation during
-a hypothetical AI placement and makes the blocking rule explicit and local.
+a hypothetical AI placement and makes the `REQ-GAME-6.1` step (c) blocking rule explicit and local.
 
 ## 4. Frontend changes
 
@@ -82,9 +87,21 @@ curl -s -X POST http://localhost:8080/api/getState \
 ```
 
 Error example: configuring players after a move returns HTTP 409 with
-`error.code = GAME_ALREADY_STARTED`.
+`error.code = GAME_ALREADY_STARTED` (`REQ-ADMIN-2.1`, D3 Table 1).
 
-## 6. Verification
+## 6. Deliverable and guidance compliance
+
+* D1 Definition of Done: implemented, reviewed through PR #8, tested with compile plus the Day 2
+  and Day 3 harnesses, compatible with the frozen contract and documented in `frontend/README.md`.
+* D4: contract-first development and updating `frontend/README.md` in the same change mitigate the
+  integration-drift and documentation-drift risks.
+* D5: `I4` reaches `M3` (end of Day 4); `I6` is started early but `M4` (end of Day 6) is not claimed.
+* D6: CORS support provides the mechanism for Test `3.5` (`NFR-PORT-2`), which Roll 51 owns;
+  the formal browser-based test is still pending. Error messages remain under the 150-character
+  limit of Test `3.1` (`NFR-USAB-1`). Tests `3.2`, `3.3`, `3.4`, `3.6` and `3.7` remain pending.
+* Process: work was committed on a branch and merged by PR, not pushed directly to `main`.
+
+## 7. Verification
 
 ```bash
 find src -name "*.java" > /tmp/sources.txt && javac -d out @/tmp/sources.txt
@@ -101,11 +118,12 @@ Manual UI check: open `frontend/index.html` for mock mode; open
 `frontend/index.html?live=1` with the server running to exercise Create, Configure, Refresh,
 Move and Restart against the real API.
 
-## 7. Outcome and handoff notes
+## 8. Outcome and handoff notes
 
 * Complete: live HTTP API for all five operations; Configure/Refresh wired; session restored after
   refresh; AI blocking logic simplified.
 * Development-only limits: CORS allows every origin, sessions are in-memory with a 60-minute TTL,
   and sessions are lost when the server restarts.
-* Remaining plan items (Days 5–7): full error/polish pass, end-to-end PvP and PvAI verification,
-  duplicate-request robustness at API level and final documentation/release update.
+* Remaining: D5 `I5`/`I6` verification (Days 5–6), `I7` black-box tests including D6 Tests `3.1`–`3.7`
+  (Day 6, `M5`), `I8` E2E tests and release candidate (Days 7–8, `M6`), and `O4` DF documentation
+  and repository update (Days 7–8).
