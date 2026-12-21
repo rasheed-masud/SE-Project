@@ -34,7 +34,10 @@
         <input id="player2Name" type="text" placeholder="Player 2" maxlength="20">
       </div>
 
-      <button id="createGameBtn" type="button">Create Game</button>
+      <div class="button-row">
+        <button id="createGameBtn" type="button">Create Game</button>
+        <button id="configurePlayersBtn" class="btn-secondary" type="button" disabled>Configure Players</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -43,7 +46,9 @@
       <p id="playersText">Players: -</p>
       <p id="statusText">No game yet.</p>
       <p id="turnText">Turn: -</p>
+      <p id="winnerText">Winner: -</p>
       <p id="sessionText">Session: -</p>
+      <button id="refreshStateBtn" class="btn-secondary" type="button" disabled>Refresh State</button>
     </div>
 
     <div class="panel">

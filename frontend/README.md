@@ -23,10 +23,16 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Occupied cells, finished games and AI turns are disabled in the UI
 - Mock `submitMove` returns the same JSON shape as backend `JsonUtil.gameStateJson`
 
+## Day 4 (done)
+- Hooked **Configure Players** (`configurePlayers`) and **Refresh State** (`getGameState`) in the UI
+- Added `Winner` display and `(AI)` indicator alongside session, mode, players, turn, and scoreboard
+- Added `localStorage` session persistence when running against the live backend (`?live=1` or `USE_MOCK_DATA = false`)
+- Updated mock `configurePlayers` and `createGame` in `api.js` to match backend validation (`GAME_ALREADY_STARTED`, duplicate names)
+- Added `src/tictactoe/api/GameHttpServer.java` so the Java backend can serve the `/api/*` endpoints on `http://localhost:8080`
+
 ## How to run (simple)
-1. Open `frontend/index.html` in a browser.
-2. Click **Create Game**.
-3. The page will show mock game data.
+1. **Mock mode:** Open `frontend/index.html` in a browser (or serve `frontend/`).
+2. **Live backend mode:** Compile and run `tictactoe.api.GameHttpServer` on port `8080`, then open the frontend with `?live=1` (or set `USE_MOCK_DATA = false` in `api.js`).
 
 ## API contract (from backend)
 - `POST /api/createGame`
