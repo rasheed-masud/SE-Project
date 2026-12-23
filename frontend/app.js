@@ -25,7 +25,32 @@ var scoreOText = document.getElementById("scoreO");
 var scoreDrawsText = document.getElementById("scoreDraws");
 var scoreTotalText = document.getElementById("scoreTotal");
 
+var boardElement = document.getElementById("board");
 var cells = document.querySelectorAll(".cell");
+
+function syncControlStates() {
+  createGameBtn.disabled = isRequestPending;
+  configurePlayersBtn.disabled = isRequestPending || !currentSessionId;
+  refreshStateBtn.disabled = isRequestPending || !currentSessionId;
+  restartBtn.disabled = isRequestPending || !currentSessionId;
+
+  for (var i = 0; i < cells.length; i++) {
+    var cell = cells[i];
+    var row = Number(cell.getAttribute("data-row"));
+    var col = Number(cell.getAttribute("data-col"));
+    cell.disabled = isRequestPending || isCellDisabled(row, col);
+  }
+}
+
+function setPendingState(pending) {
+  isRequestPending = pending;
+  if (pending) {
+    boardElement.classList.add("board-busy");
+  } else {
+    boardElement.classList.remove("board-busy");
+  }
+  syncControlStates();
+}
 
 function showMessage(text) {
   messageText.textContent = text;
@@ -126,7 +151,6 @@ function updateScreen(gameState) {
     var col = Number(cell.getAttribute("data-col"));
     var value = gameState.board[row][col];
     cell.textContent = value;
-    cell.disabled = isCellDisabled(row, col);
     cell.classList.remove("symbol-x", "symbol-o", "winning-cell");
     if (value === "X") {
       cell.classList.add("symbol-x");
@@ -141,6 +165,8 @@ function updateScreen(gameState) {
     }
   }
 
+  syncControlStates();
+
   if (gameState.status === "IN_PROGRESS") {
     showMessage("Turn: " + gameState.currentTurn + ". Click an empty cell.");
   } else {
@@ -148,29 +174,42 @@ function updateScreen(gameState) {
   }
 }
 
-function handleCreateGame() {
+function runAction(loadingMessage, requestFn, onSuccess) {
   if (isRequestPending) return;
+  setPendingState(true);
+  showMessage(loadingMessage);
 
+  Promise.resolve()
+    .then(requestFn)
+    .then(function (response) {
+      setPendingState(false);
+      if (response && response.success) {
+        updateScreen(response);
+        if (onSuccess) {
+          onSuccess(response);
+        }
+      } else {
+        showError(response && response.error);
+      }
+    })
+    .catch(function () {
+      setPendingState(false);
+      showError(null);
+    });
+}
+
+function handleCreateGame() {
   var mode = modeSelect.value;
   var player1Name = player1NameInput.value;
   var player1Symbol = player1SymbolSelect.value;
   var player2Name = player2NameInput.value;
 
-  isRequestPending = true;
-  showMessage("Creating game...");
-
-  createGame(mode, player1Name, player1Symbol, player2Name).then(function (response) {
-    isRequestPending = false;
-    if (response.success) {
-      updateScreen(response);
-    } else {
-      showError(response.error);
-    }
+  runAction("Creating game...", function () {
+    return createGame(mode, player1Name, player1Symbol, player2Name);
   });
 }
 
 function handleConfigurePlayers() {
-  if (isRequestPending) return;
   if (!currentSessionId) {
     showMessage("Please create a game first.");
     return;
@@ -180,38 +219,23 @@ function handleConfigurePlayers() {
   var player1Symbol = player1SymbolSelect.value;
   var player2Name = player2NameInput.value;
 
-  isRequestPending = true;
-  showMessage("Updating players...");
-
-  configurePlayers(currentSessionId, player1Name, player1Symbol, player2Name).then(function (response) {
-    isRequestPending = false;
-    if (response.success) {
-      updateScreen(response);
-      showMessage("Players updated for session " + response.sessionId + ".");
-    } else {
-      showError(response.error);
-    }
+  runAction("Updating players...", function () {
+    return configurePlayers(currentSessionId, player1Name, player1Symbol, player2Name);
+  }, function (response) {
+    showMessage("Players updated for session " + response.sessionId + ".");
   });
 }
 
 function handleRefreshState() {
-  if (isRequestPending) return;
   if (!currentSessionId) {
     showMessage("Please create a game first.");
     return;
   }
 
-  isRequestPending = true;
-  showMessage("Refreshing game state...");
-
-  getGameState(currentSessionId).then(function (response) {
-    isRequestPending = false;
-    if (response.success) {
-      updateScreen(response);
-      showMessage("State synced for session " + response.sessionId + ".");
-    } else {
-      showError(response.error);
-    }
+  runAction("Refreshing game state...", function () {
+    return getGameState(currentSessionId);
+  }, function (response) {
+    showMessage("State synced for session " + response.sessionId + ".");
   });
 }
 
@@ -232,36 +256,21 @@ function handleCellClick(event) {
   }
 
   var symbol = currentGameState.currentTurn;
-  isRequestPending = true;
-  showMessage("Sending move...");
-  submitMove(currentSessionId, symbol, row, col).then(function (response) {
-    isRequestPending = false;
-    if (response.success) {
-      updateScreen(response);
-    } else {
-      showError(response.error);
-    }
+  runAction("Sending move...", function () {
+    return submitMove(currentSessionId, symbol, row, col);
   });
 }
 
 function handleRestart() {
-  if (isRequestPending) return;
-
   if (!currentSessionId) {
     showMessage("Please create a game first.");
     return;
   }
 
-  isRequestPending = true;
-  showMessage("Restarting game...");
-  restartGame(currentSessionId).then(function (response) {
-    isRequestPending = false;
-    if (response.success) {
-      updateScreen(response);
-      showMessage("Game restarted. Turn: " + response.currentTurn + ".");
-    } else {
-      showError(response.error);
-    }
+  runAction("Restarting game...", function () {
+    return restartGame(currentSessionId);
+  }, function (response) {
+    showMessage("Game restarted. Turn: " + response.currentTurn + ".");
   });
 }
 

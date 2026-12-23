@@ -30,6 +30,11 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Updated mock `configurePlayers` and `createGame` in `api.js` to match backend validation (`GAME_ALREADY_STARTED`, duplicate names)
 - Added `src/tictactoe/api/GameHttpServer.java` so the Java backend can serve the `/api/*` endpoints on `http://localhost:8080`
 
+## Day 5 (done)
+- Hooked `submitMove` and `restartGame` with full state re-rendering (including PvAI AI auto-move responses)
+- Added `setPendingState()` / `.board-busy` to disable board cells and action buttons while API requests are in flight
+- Added PvAI AI auto-move simulation in `api.js` mock mode so PvAI works both offline and against `GameHttpServer`
+
 ## How to run (simple)
 1. **Mock mode:** Open `frontend/index.html` in a browser (or serve `frontend/`).
 2. **Live backend mode:** Compile and run `tictactoe.api.GameHttpServer` on port `8080`, then open the frontend with `?live=1` (or set `USE_MOCK_DATA = false` in `api.js`).

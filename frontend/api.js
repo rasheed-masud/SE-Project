@@ -125,6 +125,69 @@ function buildMockError(code, status, message) {
   return err;
 }
 
+function applyMockMove(state, symbol, row, col) {
+  state.board[row][col] = symbol;
+  var winningLine = findMockWinningLine(state.board, symbol);
+  if (winningLine) {
+    state.status = symbol === "X" ? "X_WON" : "O_WON";
+    state.winner = symbol;
+    state.winningLine = winningLine;
+    state.currentTurn = symbol;
+    state.scoreboard.finishedGames += 1;
+    if (symbol === "X") {
+      state.scoreboard.xWins += 1;
+    } else {
+      state.scoreboard.oWins += 1;
+    }
+  } else if (isMockBoardFull(state.board)) {
+    state.status = "DRAW";
+    state.winner = null;
+    state.winningLine = [];
+    state.currentTurn = symbol;
+    state.scoreboard.finishedGames += 1;
+    state.scoreboard.draws += 1;
+  } else {
+    state.status = "IN_PROGRESS";
+    state.winner = null;
+    state.winningLine = [];
+    state.currentTurn = symbol === "X" ? "O" : "X";
+  }
+}
+
+function chooseMockAiMove(board, aiSymbol) {
+  var empties = [];
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 3; c++) {
+      if (!board[r][c]) empties.push([r, c]);
+    }
+  }
+  if (empties.length === 0) return null;
+
+  var opponent = aiSymbol === "X" ? "O" : "X";
+  for (var i = 0; i < empties.length; i++) {
+    var winTest = JSON.parse(JSON.stringify(board));
+    winTest[empties[i][0]][empties[i][1]] = aiSymbol;
+    if (findMockWinningLine(winTest, aiSymbol)) return empties[i];
+  }
+  for (var j = 0; j < empties.length; j++) {
+    var blockTest = JSON.parse(JSON.stringify(board));
+    blockTest[empties[j][0]][empties[j][1]] = opponent;
+    if (findMockWinningLine(blockTest, opponent)) return empties[j];
+  }
+  if (!board[1][1]) return [1, 1];
+  return empties[0];
+}
+
+function applyMockAiMoveIfNeeded(state) {
+  if (state.mode !== "PVAI" || state.status !== "IN_PROGRESS") return;
+  var current = state.players && state.players[state.currentTurn];
+  if (!current || !current.isComputer) return;
+  var aiMove = chooseMockAiMove(state.board, state.currentTurn);
+  if (aiMove) {
+    applyMockMove(state, state.currentTurn, aiMove[0], aiMove[1]);
+  }
+}
+
 function getMockResponse(path, body) {
   var response = null;
 
@@ -138,6 +201,7 @@ function getMockResponse(path, body) {
     response.sessionId = "mock-session-" + (++mockSessionCounter);
     response.mode = mode;
     response.players = players;
+    applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else if (path === "/api/submitMove") {
     if (!mockGameState) {
@@ -159,37 +223,13 @@ function getMockResponse(path, body) {
 
     response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));
     response.board = JSON.parse(JSON.stringify(mockGameState.board));
-    response.board[row][col] = body.symbol;
     response.mode = mockGameState.mode;
     response.players = JSON.parse(JSON.stringify(mockGameState.players));
     response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
     response.sessionId = body.sessionId || mockGameState.sessionId;
 
-    var winningLine = findMockWinningLine(response.board, body.symbol);
-    if (winningLine) {
-      response.status = body.symbol === "X" ? "X_WON" : "O_WON";
-      response.winner = body.symbol;
-      response.winningLine = winningLine;
-      response.currentTurn = body.symbol;
-      response.scoreboard.finishedGames += 1;
-      if (body.symbol === "X") {
-        response.scoreboard.xWins += 1;
-      } else {
-        response.scoreboard.oWins += 1;
-      }
-    } else if (isMockBoardFull(response.board)) {
-      response.status = "DRAW";
-      response.winner = null;
-      response.winningLine = [];
-      response.currentTurn = body.symbol;
-      response.scoreboard.finishedGames += 1;
-      response.scoreboard.draws += 1;
-    } else {
-      response.status = "IN_PROGRESS";
-      response.winner = null;
-      response.winningLine = [];
-      response.currentTurn = body.symbol === "X" ? "O" : "X";
-    }
+    applyMockMove(response, body.symbol, row, col);
+    applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else if (path === "/api/getState") {
     response = mockGameState
@@ -203,6 +243,7 @@ function getMockResponse(path, body) {
     response.mode = previous.mode;
     response.players = JSON.parse(JSON.stringify(previous.players));
     response.scoreboard = JSON.parse(JSON.stringify(previous.scoreboard));
+    applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else if (path === "/api/configurePlayers") {
     if (!mockGameState) {
@@ -225,6 +266,7 @@ function getMockResponse(path, body) {
     response.mode = mockGameState.mode;
     response.players = updatedPlayers;
     response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
+    applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else {
     response = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
