@@ -131,6 +131,12 @@ button:hover:not(:disabled) {
   gap: 7px;
   width: max-content;
   margin: 14px auto;
+  transition: opacity 0.15s ease;
+}
+
+.board.board-busy {
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .cell {
