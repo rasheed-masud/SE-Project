@@ -53,14 +53,28 @@ function setPendingState(pending) {
 }
 
 function showMessage(text) {
+  messageText.classList.remove("message-error");
   messageText.textContent = text;
 }
 
+function clearSavedSessionId() {
+  try {
+    window.localStorage.removeItem("ttt_session_id");
+  } catch (e) {
+    // Ignore storage errors in restricted environments
+  }
+}
+
 function showError(errorObject) {
+  messageText.classList.add("message-error");
+  if (errorObject && errorObject.code === "GAME_NOT_FOUND") {
+    clearSavedSessionId();
+  }
   if (errorObject && errorObject.message) {
-    showMessage("Error: " + errorObject.message);
+    var prefix = errorObject.code ? "Error [" + errorObject.code + "]: " : "Error: ";
+    messageText.textContent = prefix + errorObject.message;
   } else {
-    showMessage("Error: Something went wrong.");
+    messageText.textContent = "Error: Something went wrong.";
   }
 }
 
@@ -290,14 +304,21 @@ function setup() {
   if (!USE_MOCK_DATA) {
     var savedSessionId = loadSavedSessionId();
     if (savedSessionId) {
-      getGameState(savedSessionId).then(function (response) {
-        if (response.success) {
-          updateScreen(response);
-          showMessage("Restored session " + response.sessionId + ".");
-        } else {
+      getGameState(savedSessionId)
+        .then(function (response) {
+          if (response && response.success) {
+            updateScreen(response);
+            showMessage("Restored session " + response.sessionId + ".");
+          } else {
+            if (response && response.error && response.error.code === "GAME_NOT_FOUND") {
+              clearSavedSessionId();
+            }
+            showMessage("Ready. Create a new game to begin.");
+          }
+        })
+        .catch(function () {
           showMessage("Ready. Create a new game to begin.");
-        }
-      });
+        });
       return;
     }
     showMessage("Ready. Create a new game to begin.");
