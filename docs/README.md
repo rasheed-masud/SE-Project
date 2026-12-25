@@ -1,26 +1,31 @@
-# Day-wise Development Documentation — Days 1 to 4
+# Development Documentation — Days 1 to 7
 
 Repository: `rasheed-masud/SE-Project`  
 Project: Tic-Tac-Toe Full-Stack Game (Player vs Player + Player vs AI)  
-Course: Software Engineering, Fall 2026 — Group 10  
-Documentation owner: Muhammad Ahmad Qaim, Roll No. 51 (Backend & Architecture Lead)
+Course: Software Engineering, Fall 2026 — Group 10
 
 ## Purpose
 
-These notes record the work completed in the first four days of the Sprint 4 execution plan
-(`PROJECT_EXECUTION_PLAN.md`). Each day is documented separately with its objective, requirements
-coverage, delivered files, implementation details, verification commands and known limitations.
-The official D1–D6 PDFs remain the authoritative course deliverables; this folder only adds a
-day-by-day implementation record for the repository.
+These notes record the Sprint 4 implementation across Days 1–7 of `PROJECT_EXECUTION_PLAN.md`, alongside the API contract, backend architecture, and testing documentation. The official `Deliverable 1.pdf`–`Deliverable 6.pdf` files remain the authoritative course deliverables.
 
-| Day | Date | Theme | Main evidence (commits) | Status |
-| --- | --- | --- | --- | --- |
-| [Day 1](DAY-1.md) | 19–20 Dec 2026 | Foundation, domain model and API contract | `e6760ad`, `df47c81`, `30075b5`, `5b15346`, `8efcf61`, `85e075f`, `63e923e` | Complete |
-| [Day 2](DAY-2.md) | 20 Dec 2026 | Session/rules tests and mock-driven UI shell | `ebbc5b8`, `798a0c0`, `3e53d69`, `5d852d5` | Complete, tests pass |
-| [Day 3](DAY-3.md) | 20 Dec 2026 | Submit-move flow and state-driven board rendering | `40842a5`, `4635143`, `6ccb8fe`, `35b6158`, `2847776`, `4479e96` | Complete, tests pass |
-| [Day 4](DAY-4.md) | 21 Dec 2026 | Configure/Refresh wiring, HTTP server and AI fix | `299a0c3`, `e191aa4` | Complete |
+## Core Reference Docs
+- [API.md](API.md) — Endpoint contract, JSON shapes, and error catalogue
+- [BACKEND.md](BACKEND.md) — Package map, `REQ-GAME-3.1` / `REQ-GAME-6.1` flows, and design notes
+- [TESTING.md](TESTING.md) — Unit tests, HTTP endpoint checks, and Day 7 E2E verification
 
-## How to verify the documented work
+## Day-by-Day Log
+
+| Day | Theme | Status |
+| --- | --- | --- |
+| [Day 1](DAY-1.md) | Foundation, domain model and API contract | Complete |
+| [Day 2](DAY-2.md) | Session/rules tests and mock-driven UI shell | Complete, tests pass |
+| [Day 3](DAY-3.md) | Submit-move flow and state-driven board rendering | Complete, tests pass |
+| [Day 4](DAY-4.md) | Configure/Refresh wiring, HTTP server and AI fix | Complete, verified live |
+| [Day 5](DAY-5.md) | Moves, restart, PvAI auto-reply, and pending board lock | Complete, verified live |
+| [Day 6](DAY-6.md) | Error banner styling, validation parity, and mobile polish | Complete, verified live |
+| [Day 7](DAY-7.md) | Full E2E integration tests, run notes, and final cleanup | Complete, all checks pass |
+
+## How to verify
 
 ```bash
 find src -name "*.java" > /tmp/sources.txt && javac -d out @/tmp/sources.txt
@@ -29,14 +34,5 @@ java -cp out tictactoe.test.Day3Test
 java -cp out tictactoe.api.GameHttpServer 8080
 ```
 
-Mock UI: open `frontend/index.html` in a browser.  
-Live UI: run the server, then open `frontend/index.html?live=1`.
-
-## Conventions used in these notes
-
-* `REQ-GAME-x` and `REQ-ADMIN-x` references come from `Deliverable 2.pdf`.
-* Component names (`GameService`, `GameRulesEngine`, `SessionStore`, `AIOpponent`, `GameHttpServer`)
-  follow the D3 architecture and the package map in `PROJECT_EXECUTION_PLAN.md`.
-* `I1`–`I8` references come from `Deliverable 5.pdf` (Integration Plan).
-* Status values (`IN_PROGRESS`, `X_WON`, `O_WON`, `DRAW`) and error codes are the shared
-  frontend/backend contract serialized by `JsonUtil`.
+- Mock UI: open `frontend/index.html` (or `http://localhost:8765/`)
+- Live UI: start `GameHttpServer` and open `http://localhost:8765/?live=1`
