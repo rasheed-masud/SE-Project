@@ -34,7 +34,7 @@ public class AIOpponent {
         for (int[] cell : empties) {
             Board copy = board.copy();
             copy.set(cell[0], cell[1], opponent);
-            if (hasThreeInARow(copy, opponent)) {
+            if (rules.hasWinningLine(copy, opponent)) {
                 return cell;
             }
         }
@@ -90,17 +90,6 @@ public class AIOpponent {
             }
             return best;
         }
-    }
-
-    private boolean hasThreeInARow(Board board, Symbol symbol) {
-        for (int[][] line : rules.getWinningLines()) {
-            if (board.get(line[0][0], line[0][1]) == symbol
-                && board.get(line[1][0], line[1][1]) == symbol
-                && board.get(line[2][0], line[2][1]) == symbol) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private boolean isWin(GameStatus status, Symbol symbol) {

@@ -50,15 +50,7 @@ public class GameService {
             throw new GameException(ErrorCode.GAME_ALREADY_STARTED);
         }
         configureNewSession(session, p1Name, p1Symbol, p2Name);
-        // Reset board/state for configured fresh game
-        session.setBoard(new Board());
-        session.setStatus(GameStatus.IN_PROGRESS);
-        session.setCurrentTurn(Symbol.X);
-        session.setWinner(null);
-        session.setWinningLine(null);
-        session.setResultRecorded(false);
-        maybePlayAiFirst(session);
-        store.save(session);
+        resetSessionState(session);
         return session;
     }
 
@@ -96,16 +88,19 @@ public class GameService {
 
     public synchronized GameSession restart(String sessionId) {
         GameSession session = getExisting(sessionId);
+        resetSessionState(session);
+        return session;
+    }
+
+    private void resetSessionState(GameSession session) {
         session.setBoard(new Board());
         session.setStatus(GameStatus.IN_PROGRESS);
         session.setCurrentTurn(Symbol.X);
         session.setWinner(null);
         session.setWinningLine(null);
         session.setResultRecorded(false);
-        // PvAI where AI is X -> AI plays first
         maybePlayAiFirst(session);
         store.save(session);
-        return session;
     }
 
     private void configureNewSession(GameSession session, String p1Name, String p1SymbolValue, String p2Name) {
@@ -127,29 +122,19 @@ public class GameService {
             throw new GameException(ErrorCode.INVALID_NAME);
         }
 
-        Symbol symbol2 = symbol1.other();
-        if (session.getMode() == GameMode.PVAI) {
-            // Human is player 1, AI gets remaining symbol and name Computer (unless custom not needed)
+        boolean isPvai = session.getMode() == GameMode.PVAI;
+        if (isPvai) {
             name2 = "Computer";
-            Player human = new Player(name1.trim(), symbol1, false);
-            Player computer = new Player(name2, symbol2, true);
-            if (symbol1 == Symbol.X) {
-                session.setPlayerX(human);
-                session.setPlayerO(computer);
-            } else {
-                session.setPlayerX(computer);
-                session.setPlayerO(human);
-            }
+        }
+        Symbol symbol2 = symbol1.other();
+        Player p1 = new Player(name1.trim(), symbol1, false);
+        Player p2 = new Player(name2.trim(), symbol2, isPvai);
+        if (symbol1 == Symbol.X) {
+            session.setPlayerX(p1);
+            session.setPlayerO(p2);
         } else {
-            Player p1 = new Player(name1.trim(), symbol1, false);
-            Player p2 = new Player(name2.trim(), symbol2, false);
-            if (symbol1 == Symbol.X) {
-                session.setPlayerX(p1);
-                session.setPlayerO(p2);
-            } else {
-                session.setPlayerX(p2);
-                session.setPlayerO(p1);
-            }
+            session.setPlayerX(p2);
+            session.setPlayerO(p1);
         }
     }
 
