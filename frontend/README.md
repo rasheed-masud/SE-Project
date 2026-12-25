@@ -35,6 +35,12 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Added `setPendingState()` / `.board-busy` to disable board cells and action buttons while API requests are in flight
 - Added PvAI AI auto-move simulation in `api.js` mock mode so PvAI works both offline and against `GameHttpServer`
 
+## Day 6 (done)
+- Added distinct `.message-error` styling and `aria-live="polite"` on `#messageText`, displaying backend error codes and messages (`Error [CODE]: ...`)
+- Cleared stale `localStorage` session IDs on `GAME_NOT_FOUND` and handled network/startup restore failures gracefully
+- Aligned mock `INVALID_NAME` validation in `api.js` with backend `GameService.validateName()` rules
+- Improved mobile (`<= 500px`) responsiveness for full-width inputs and stacked action buttons
+
 ## How to run (simple)
 1. **Mock mode:** Open `frontend/index.html` in a browser (or serve `frontend/`).
 2. **Live backend mode:** Compile and run `tictactoe.api.GameHttpServer` on port `8080`, then open the frontend with `?live=1` (or set `USE_MOCK_DATA = false` in `api.js`).

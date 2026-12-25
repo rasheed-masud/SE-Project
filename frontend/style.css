@@ -217,11 +217,36 @@ button:disabled {
   min-height: 20px;
 }
 
+.message.message-error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
 /* Small screens */
 @media (max-width: 500px) {
   .page {
     margin: 12px;
     padding: 16px;
+  }
+
+  input,
+  select {
+    max-width: 100%;
+  }
+
+  .button-row {
+    flex-direction: column;
+  }
+
+  .button-row button,
+  #refreshStateBtn,
+  #restartBtn {
+    width: 100%;
+  }
+
+  .scoreboard p {
+    font-size: 14px;
   }
 
   .board {

@@ -86,12 +86,20 @@ function isMockBoardFull(board) {
   return true;
 }
 
+function isValidMockName(name) {
+  if (!name || name.length < 1 || name.length > 20) return false;
+  return /^[A-Za-z0-9 _-]+$/.test(name);
+}
+
 function buildMockPlayers(mode, player1Name, player1Symbol, player2Name) {
   var p1Name = (player1Name || "").trim() || "Player 1";
   var p1Symbol = player1Symbol === "O" ? "O" : "X";
   var p2IsComputer = mode === "PVAI";
   var p2Name = p2IsComputer ? "Computer" : ((player2Name || "").trim() || "Player 2");
 
+  if (!isValidMockName(p1Name) || !isValidMockName(p2Name)) {
+    return null;
+  }
   if (p1Name.toLowerCase() === p2Name.toLowerCase()) {
     return null;
   }
@@ -195,7 +203,11 @@ function getMockResponse(path, body) {
     var mode = body.mode || "PVP";
     var players = buildMockPlayers(mode, body.player1Name, body.player1Symbol, body.player2Name);
     if (!players) {
-      return Promise.resolve(buildMockError("INVALID_NAME", 400, "Player names must be different."));
+      return Promise.resolve(buildMockError(
+        "INVALID_NAME",
+        400,
+        "Player names must be 1-20 characters (letters, digits, spaces, hyphens, underscores) and different from each other."
+      ));
     }
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     response.sessionId = "mock-session-" + (++mockSessionCounter);
@@ -259,7 +271,11 @@ function getMockResponse(path, body) {
       body.player2Name
     );
     if (!updatedPlayers) {
-      return Promise.resolve(buildMockError("INVALID_NAME", 400, "Player names must be different."));
+      return Promise.resolve(buildMockError(
+        "INVALID_NAME",
+        400,
+        "Player names must be 1-20 characters (letters, digits, spaces, hyphens, underscores) and different from each other."
+      ));
     }
     response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
     response.sessionId = body.sessionId || mockGameState.sessionId;
