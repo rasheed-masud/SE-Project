@@ -53,6 +53,13 @@ function sendApiRequest(path, body) {
   });
 }
 
+var INVALID_NAME_MSG =
+  "Player names must be 1-20 characters (letters, digits, spaces, hyphens, underscores) and different from each other.";
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
 function findMockWinningLine(board, symbol) {
   var lines = [
     [[0, 0], [0, 1], [0, 2]],
@@ -126,7 +133,7 @@ function hasMockAnyMove(board) {
 }
 
 function buildMockError(code, status, message) {
-  var err = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
+  var err = clone(MOCK_DATA.errorResponse);
   err.error.code = code;
   err.error.status = status;
   err.error.message = message;
@@ -173,12 +180,12 @@ function chooseMockAiMove(board, aiSymbol) {
 
   var opponent = aiSymbol === "X" ? "O" : "X";
   for (var i = 0; i < empties.length; i++) {
-    var winTest = JSON.parse(JSON.stringify(board));
+    var winTest = clone(board);
     winTest[empties[i][0]][empties[i][1]] = aiSymbol;
     if (findMockWinningLine(winTest, aiSymbol)) return empties[i];
   }
   for (var j = 0; j < empties.length; j++) {
-    var blockTest = JSON.parse(JSON.stringify(board));
+    var blockTest = clone(board);
     blockTest[empties[j][0]][empties[j][1]] = opponent;
     if (findMockWinningLine(blockTest, opponent)) return empties[j];
   }
@@ -203,13 +210,9 @@ function getMockResponse(path, body) {
     var mode = body.mode || "PVP";
     var players = buildMockPlayers(mode, body.player1Name, body.player1Symbol, body.player2Name);
     if (!players) {
-      return Promise.resolve(buildMockError(
-        "INVALID_NAME",
-        400,
-        "Player names must be 1-20 characters (letters, digits, spaces, hyphens, underscores) and different from each other."
-      ));
+      return Promise.resolve(buildMockError("INVALID_NAME", 400, INVALID_NAME_MSG));
     }
-    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response = clone(MOCK_DATA.createGameResponse);
     response.sessionId = "mock-session-" + (++mockSessionCounter);
     response.mode = mode;
     response.players = players;
@@ -217,7 +220,7 @@ function getMockResponse(path, body) {
     mockGameState = response;
   } else if (path === "/api/submitMove") {
     if (!mockGameState) {
-      mockGameState = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+      mockGameState = clone(MOCK_DATA.createGameResponse);
     }
     var row = Number(body.row);
     var col = Number(body.col);
@@ -226,35 +229,29 @@ function getMockResponse(path, body) {
       row < 0 || row > 2 || col < 0 || col > 2 ||
       mockGameState.board[row][col]
     ) {
-      response = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
-      response.error.code = "INVALID_MOVE";
-      response.error.status = 400;
-      response.error.message = "That move is not valid.";
-      return Promise.resolve(response);
+      return Promise.resolve(buildMockError("INVALID_MOVE", 400, "That move is not valid."));
     }
 
-    response = JSON.parse(JSON.stringify(MOCK_DATA.submitMoveResponse));
-    response.board = JSON.parse(JSON.stringify(mockGameState.board));
+    response = clone(MOCK_DATA.submitMoveResponse);
+    response.board = clone(mockGameState.board);
     response.mode = mockGameState.mode;
-    response.players = JSON.parse(JSON.stringify(mockGameState.players));
-    response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
+    response.players = clone(mockGameState.players);
+    response.scoreboard = clone(mockGameState.scoreboard);
     response.sessionId = body.sessionId || mockGameState.sessionId;
 
     applyMockMove(response, body.symbol, row, col);
     applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else if (path === "/api/getState") {
-    response = mockGameState
-      ? JSON.parse(JSON.stringify(mockGameState))
-      : JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response = clone(mockGameState || MOCK_DATA.createGameResponse);
     response.sessionId = body.sessionId || response.sessionId;
   } else if (path === "/api/restartGame") {
     var previous = mockGameState || MOCK_DATA.createGameResponse;
-    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response = clone(MOCK_DATA.createGameResponse);
     response.sessionId = body.sessionId || previous.sessionId;
     response.mode = previous.mode;
-    response.players = JSON.parse(JSON.stringify(previous.players));
-    response.scoreboard = JSON.parse(JSON.stringify(previous.scoreboard));
+    response.players = clone(previous.players);
+    response.scoreboard = clone(previous.scoreboard);
     applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else if (path === "/api/configurePlayers") {
@@ -271,24 +268,17 @@ function getMockResponse(path, body) {
       body.player2Name
     );
     if (!updatedPlayers) {
-      return Promise.resolve(buildMockError(
-        "INVALID_NAME",
-        400,
-        "Player names must be 1-20 characters (letters, digits, spaces, hyphens, underscores) and different from each other."
-      ));
+      return Promise.resolve(buildMockError("INVALID_NAME", 400, INVALID_NAME_MSG));
     }
-    response = JSON.parse(JSON.stringify(MOCK_DATA.createGameResponse));
+    response = clone(MOCK_DATA.createGameResponse);
     response.sessionId = body.sessionId || mockGameState.sessionId;
     response.mode = mockGameState.mode;
     response.players = updatedPlayers;
-    response.scoreboard = JSON.parse(JSON.stringify(mockGameState.scoreboard));
+    response.scoreboard = clone(mockGameState.scoreboard);
     applyMockAiMoveIfNeeded(response);
     mockGameState = response;
   } else {
-    response = JSON.parse(JSON.stringify(MOCK_DATA.errorResponse));
-    response.error.code = "UNSUPPORTED_OPERATION";
-    response.error.status = 404;
-    response.error.message = "The requested operation is not supported.";
+    response = buildMockError("UNSUPPORTED_OPERATION", 404, "The requested operation is not supported.");
   }
 
   return Promise.resolve(response);
