@@ -41,9 +41,23 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Aligned mock `INVALID_NAME` validation in `api.js` with backend `GameService.validateName()` rules
 - Improved mobile (`<= 500px`) responsiveness for full-width inputs and stacked action buttons
 
+## Day 7 (done)
+- Ran full E2E integration tests against the live Java backend (`tictactoe.api.GameHttpServer` on port `8080`):
+  - PvP win flow (`X Won!`, `Winner` label, `.winning-cell` highlight, scoreboard increment)
+  - `Restart Game` preserving scoreboard (`X Wins`, `Games Played`)
+  - PvP draw flow (`Draw!`, `Draws` + `Games Played` increment)
+  - `Refresh State` (`getGameState`) and page-reload session restoration via `localStorage`
+  - PvAI with human as `X` (AI auto-reply) and human as `O` (AI auto-opening move + auto-reply)
+
 ## How to run (simple)
 1. **Mock mode:** Open `frontend/index.html` in a browser (or serve `frontend/`).
-2. **Live backend mode:** Compile and run `tictactoe.api.GameHttpServer` on port `8080`, then open the frontend with `?live=1` (or set `USE_MOCK_DATA = false` in `api.js`).
+2. **Live backend mode:**
+   ```bash
+   find src -name "*.java" > /tmp/sources.txt && javac -d out @/tmp/sources.txt
+   java -cp out tictactoe.api.GameHttpServer 8080
+   python3 -m http.server 8765 --directory frontend
+   ```
+   Then open `http://localhost:8765/?live=1` (or set `USE_MOCK_DATA = false` in `frontend/api.js`).
 
 ## API contract (from backend)
 - `POST /api/createGame`
