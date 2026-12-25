@@ -44,11 +44,7 @@ function syncControlStates() {
 
 function setPendingState(pending) {
   isRequestPending = pending;
-  if (pending) {
-    boardElement.classList.add("board-busy");
-  } else {
-    boardElement.classList.remove("board-busy");
-  }
+  boardElement.classList.toggle("board-busy", pending);
   syncControlStates();
 }
 
@@ -94,11 +90,7 @@ function isCellDisabled(row, col) {
 }
 
 function togglePlayer2Input() {
-  if (modeSelect.value === "PVAI") {
-    player2Group.classList.add("hidden");
-  } else {
-    player2Group.classList.remove("hidden");
-  }
+  player2Group.classList.toggle("hidden", modeSelect.value === "PVAI");
 }
 
 function formatPlayerLabel(player, fallbackName) {
@@ -128,10 +120,6 @@ function updateScreen(gameState) {
   currentGameState = gameState;
   currentSessionId = gameState.sessionId;
   saveSessionId(currentSessionId);
-
-  configurePlayersBtn.disabled = !currentSessionId;
-  refreshStateBtn.disabled = !currentSessionId;
-  restartBtn.disabled = !currentSessionId;
 
   var modeLabel = gameState.mode === "PVAI" ? "Player vs AI (PvAI)" : "Player vs Player (PvP)";
   modeText.textContent = "Mode: " + modeLabel;
