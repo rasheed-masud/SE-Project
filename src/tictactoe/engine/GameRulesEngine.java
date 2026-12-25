@@ -131,7 +131,7 @@ public class GameRulesEngine {
         }
     }
 
-    private boolean hasWinningLine(Board board, Symbol symbol) {
+    public boolean hasWinningLine(Board board, Symbol symbol) {
         for (int[][] line : WINNING_LINES) {
             if (board.get(line[0][0], line[0][1]) == symbol
                     && board.get(line[1][0], line[1][1]) == symbol
