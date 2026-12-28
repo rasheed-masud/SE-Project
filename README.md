@@ -9,10 +9,15 @@ Share this link with anyone on **mobile or desktop** to play instantly in the br
 It runs the complete game (Player vs Player and unbeatable minimax AI, scoreboard, sound effects, haptics, and keyboard shortcuts) with zero installation or backend startup. To connect a deployed Java backend for server-side sessions, append `?live=1&api=https://<your-backend>`.
 
 ## Team & Roles
-- **Muhammad Rasheed Masud (`BSDSF24A053`)** - Group Lead, Team Coordinator & Scrum Master
-- **Muhammad Ahmad Qaim (`BSDSF24A051`)** - Backend & Architecture Lead
-- **Aqib Abbas (`BSDSF24A035`)** - Team Member
-- **Umer Zafar (`BSDSF24A028`)** - Team Member
+
+| Team Member | Roll No. | Primary Role |
+| :--- | :--- | :--- |
+| **Muhammad Rasheed Masud** | `BSDSF24A053` | Group Lead, Team Coordinator & Scrum Master |
+| **Muhammad Ahmad Qaim** | `BSDSF24A051` | Backend & Testing |
+| **Umer Zafar** | `BSDSF24A028` | Frontend Development |
+| **Aqib Abbas** | `BSDSF24A035` | Documentation & Quality Assurance (QA) |
+
+> **Note:** Team roles were fluid throughout the project. While each member focused on their primary area listed above, the team collaborated flexibly across development, testing, integration, and documentation as needed across sprints.
 
 ## Features
 - **Real game UI:** setup screen, glass-style 3x3 board, active-turn player cards with live scoreboard, animated X/O marks, gold winning-line highlight, victory/draw modal, and toast notifications instead of raw status panels.
