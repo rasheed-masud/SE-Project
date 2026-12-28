@@ -1,0 +1,19 @@
+{
+  "name": "Tic-Tac-Toe | SE Project",
+  "short_name": "Tic-Tac-Toe",
+  "description": "Play Tic-Tac-Toe with friends or against an unbeatable AI on mobile or desktop.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b1d",
+  "theme_color": "#080c1f",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
