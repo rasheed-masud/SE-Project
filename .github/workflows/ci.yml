@@ -48,5 +48,5 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run frontend mock API tests
-        run: node --test frontend/tests/mock-api.test.js
+      - name: Run frontend tests
+        run: node --test frontend/tests/mock-api.test.js frontend/tests/sounds.test.js

@@ -1,0 +1,8 @@
+.git
+.github
+out
+frontend
+docs
+scripts
+*.pdf
+*.md

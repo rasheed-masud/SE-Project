@@ -1,6 +1,18 @@
-var API_BASE_URL = "http://localhost:8080";
+var API_BASE_URL = (typeof window.TTT_API_BASE_URL === "string" && window.TTT_API_BASE_URL) || "http://localhost:8080";
 var USE_MOCK_DATA = window.location.search.indexOf("live=1") === -1;
 var REQUEST_TIMEOUT_MS = 10000;
+
+// Optional deploy override: ?live=1&api=https://your-backend.example.com
+(function () {
+  var match = /[?&]api=([^&#]+)/.exec(window.location.search || "");
+  if (match) {
+    try {
+      API_BASE_URL = decodeURIComponent(match[1]);
+    } catch (e) {
+      // Keep the default API base URL if the parameter is malformed.
+    }
+  }
+})();
 
 var MOCK_WIN_LINES = [
   [[0, 0], [0, 1], [0, 2]],
@@ -67,7 +79,7 @@ function sendApiRequest(path, body) {
     return getMockResponse(path, body);
   }
 
-  return timedFetch(API_BASE_URL + path, {
+  return timedFetch(API_BASE_URL.replace(/\/+$/, "") + path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"

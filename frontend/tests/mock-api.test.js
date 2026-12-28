@@ -410,3 +410,31 @@ test("live mode reports timeout and network errors cleanly", async function () {
   const passthrough = plain(await api.sendApiRequest("/api/createGame", {}));
   assert.equal(passthrough.success, false);
 });
+
+test("live API base URL can be configured for deployment", async function () {
+  const configured = loadMockApi({
+    window: {
+      location: { search: "" },
+      TTT_API_BASE_URL: "https://api.example.com/"
+    }
+  });
+  assert.equal(configured.API_BASE_URL, "https://api.example.com/");
+
+  const viaQuery = loadMockApi({
+    window: {
+      location: { search: "?live=1&api=https%3A%2F%2Fapi.example.com%2Fv1" }
+    },
+    fetch: function (url) {
+      return Promise.resolve({
+        status: 200,
+        text: function () {
+          return Promise.resolve(JSON.stringify({ success: true, url: url }));
+        }
+      });
+    }
+  });
+  assert.equal(viaQuery.USE_MOCK_DATA, false);
+  const response = plain(await viaQuery.getGameState("session-1"));
+  assert.equal(response.success, true);
+  assert.equal(response.url, "https://api.example.com/v1/api/getState");
+});

@@ -59,10 +59,12 @@ public class GameHttpServer {
     }
 
     public static void main(String[] args) throws IOException {
+        // Resolution order: command-line argument, then PORT env var (PaaS/Render/Railway/Fly), then 8080.
+        String portValue = args.length > 0 ? args[0] : System.getenv("PORT");
         int port = DEFAULT_PORT;
-        if (args.length > 0) {
+        if (portValue != null && !portValue.trim().isEmpty()) {
             try {
-                int parsed = Integer.parseInt(args[0]);
+                int parsed = Integer.parseInt(portValue.trim());
                 if (parsed >= 0 && parsed <= 65535) {
                     port = parsed;
                 }

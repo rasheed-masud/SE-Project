@@ -37,11 +37,14 @@ Or on Windows PowerShell: `.\scripts\run-backend.ps1` (optionally `-Port 9090`).
 
 Or on Linux / macOS: `./scripts/run-backend.sh` (optionally pass a port, e.g. `./scripts/run-backend.sh 9090`).
 
+If no port argument is passed, `GameHttpServer` also reads the `PORT` environment variable (falling back to `8080`), which is how the included `Dockerfile` and `render.yaml` work on container hosts. `docker build -t se-tic-tac-toe-api .` and `docker run --rm -p 8080:8080 se-tic-tac-toe-api` start the API locally; see the root README "Deployment & Publishing" for hosted steps.
+
 ### Game Creation / Configuration
 - Player names default to `Player 1` / `Player 2` (`Computer` in `PVAI`), must be 1–20 letters/digits/spaces/hyphens/underscores, and must differ (case-insensitive).
 - Player 1 may choose `X` (default) or `O`; the other symbol goes to Player 2 / the computer.
 - In `PVAI`, the opponent is always `Computer` and any supplied `player2Name` is ignored (on both `createGame` and `configurePlayers`).
 - If the computer has `X`, its opening move is played automatically on creation, `configurePlayers`, and `restart`.
+- The web UI no longer exposes a Configure Players button (it uses `createGame` from the setup screen and `restartGame` for new rounds), but the `configurePlayers` endpoint remains available and tested for API clients.
 
 ## HTTP Server Notes
 - Each `/api/*` endpoint is a `POST` route; `OPTIONS` returns `204` with CORS headers; any other `/api/*` path falls back to a JSON `404 UNSUPPORTED_OPERATION` response with CORS headers.

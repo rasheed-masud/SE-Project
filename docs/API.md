@@ -55,7 +55,7 @@ Creates a new session. In `PVAI` mode, `player2Name` is ignored (the opponent is
 ```
 
 ### 2. `POST /api/configurePlayers`
-Updates player names/symbols on an existing session before any move has been made (`GAME_ALREADY_STARTED` if a move already exists). In `PVAI` mode `player2Name` is ignored and the opponent stays `Computer` (with an AI opening move if it plays `X`).
+Updates player names/symbols on an existing session before any move has been made (`GAME_ALREADY_STARTED` if a move already exists). In `PVAI` mode `player2Name` is ignored and the opponent stays `Computer` (with an AI opening move if it plays `X`). The web UI starts fresh games from the setup screen (`createGame`) and no longer shows a Configure Players button, but this endpoint remains available for API clients and tests.
 ```json
 {
   "sessionId": "bmTtcEKLLJiwKP7kwteW9g",

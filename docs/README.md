@@ -39,9 +39,11 @@ Or manually:
 ```bash
 mkdir -p out && find src -name "*.java" > out/sources.txt && javac -d out @out/sources.txt
 java -cp out tictactoe.test.AllTests
+node --test frontend/tests/mock-api.test.js frontend/tests/sounds.test.js
 java -cp out tictactoe.api.GameHttpServer 8080
 ```
 
 - Mock UI: open `frontend/index.html` or `http://localhost:8765/` (no backend needed)
-- Live UI: start `GameHttpServer` and open `http://localhost:8765/?live=1`
+- Live UI: start `GameHttpServer` and open `http://localhost:8765/?live=1` (deployed backend: add `&api=https://your-backend`)
 - Step-by-step playing instructions: see "How to Play" in the [root README](../README.md)
+- Publishing/deployment: see "Deployment & Publishing" in the [root README](../README.md)
