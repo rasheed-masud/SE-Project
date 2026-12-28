@@ -44,7 +44,7 @@ Every successful endpoint returns the full session state serialized by `JsonUtil
 ## Endpoints
 
 ### 1. `POST /api/createGame`
-Creates a new session. In `PVAI` mode, if `player1Symbol` is `"O"`, the AI (`X`) plays its opening move automatically before returning.
+Creates a new session. In `PVAI` mode, `player2Name` is ignored (the opponent is always named `Computer`), and if `player1Symbol` is `"O"`, the AI (`X`) plays its opening move automatically before returning.
 ```json
 {
   "mode": "PVP",
@@ -55,7 +55,7 @@ Creates a new session. In `PVAI` mode, if `player1Symbol` is `"O"`, the AI (`X`)
 ```
 
 ### 2. `POST /api/configurePlayers`
-Updates player names/symbols on an existing session before any move has been made (`GAME_ALREADY_STARTED` if a move already exists).
+Updates player names/symbols on an existing session before any move has been made (`GAME_ALREADY_STARTED` if a move already exists). In `PVAI` mode `player2Name` is ignored and the opponent stays `Computer` (with an AI opening move if it plays `X`).
 ```json
 {
   "sessionId": "bmTtcEKLLJiwKP7kwteW9g",
