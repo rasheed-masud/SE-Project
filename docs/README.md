@@ -27,12 +27,21 @@ These notes record the Sprint 4 implementation across Days 1–7 of `PROJECT_EXE
 
 ## How to verify
 
+```powershell
+# Windows (PowerShell): run all backend + frontend tests
+.\scripts\test.ps1
+
+# Linux / macOS
+./scripts/test.sh
+```
+
+Or manually:
 ```bash
-find src -name "*.java" > /tmp/sources.txt && javac -d out @/tmp/sources.txt
-java -cp out tictactoe.test.Day2Test
-java -cp out tictactoe.test.Day3Test
+mkdir -p out && find src -name "*.java" > out/sources.txt && javac -d out @out/sources.txt
+java -cp out tictactoe.test.AllTests
 java -cp out tictactoe.api.GameHttpServer 8080
 ```
 
-- Mock UI: open `frontend/index.html` (or `http://localhost:8765/`)
+- Mock UI: open `frontend/index.html` or `http://localhost:8765/` (no backend needed)
 - Live UI: start `GameHttpServer` and open `http://localhost:8765/?live=1`
+- Step-by-step playing instructions: see "How to Play" in the [root README](../README.md)

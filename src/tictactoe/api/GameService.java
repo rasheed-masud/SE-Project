@@ -104,8 +104,10 @@ public class GameService {
     }
 
     private void configureNewSession(GameSession session, String p1Name, String p1SymbolValue, String p2Name) {
+        boolean isPvai = session.getMode() == GameMode.PVAI;
         String name1 = normalizeName(p1Name, "Player 1");
-        String name2 = normalizeName(p2Name, session.getMode() == GameMode.PVAI ? "Computer" : "Player 2");
+        // In PVAI the second player is always the computer; ignore any Player 2 name.
+        String name2 = isPvai ? "Computer" : normalizeName(p2Name, "Player 2");
 
         Symbol symbol1 = Symbol.X;
         if (p1SymbolValue != null && !p1SymbolValue.trim().isEmpty()) {
@@ -122,10 +124,6 @@ public class GameService {
             throw new GameException(ErrorCode.INVALID_NAME);
         }
 
-        boolean isPvai = session.getMode() == GameMode.PVAI;
-        if (isPvai) {
-            name2 = "Computer";
-        }
         Symbol symbol2 = symbol1.other();
         Player p1 = new Player(name1.trim(), symbol1, false);
         Player p2 = new Player(name2.trim(), symbol2, isPvai);

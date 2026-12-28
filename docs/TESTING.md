@@ -8,6 +8,7 @@ All backend suites are plain `main`-based test programs (no external test framew
 | --- | --- |
 | `Day2Test` | `SessionStore` basics, move validation, win/draw evaluation |
 | `Day3Test` | `GameService` move submission, invalid moves, win recorded once |
+| `Day7Test` | PvAI with computer `X` (opening move + restart), `configurePlayers` before/after a move, AI never loses, HTTP round-trip |
 | `AiOpponentTest` | Immediate win, immediate block, and exhaustive search proving the AI never loses as `X` or `O` |
 | `GameServiceTest` | Creation defaults/symbol swap, validation errors, PvAI flows (human `X` and human `O`), `configurePlayers`, submit-move errors, scoreboard across restarts, restart/configure semantics, `getState` |
 | `JsonUtilTest` | Escaping/quoting round-trip, state/error serialization, malformed input, trailing data, nesting depth limit, strict `getString`/`getInt` parsing |

@@ -167,6 +167,12 @@ test("createGame handles symbol swap, defaults, and PVAI computer player", async
   assert.equal(pvaiHumanO.board[0][0], "X");
   assert.equal(pvaiHumanO.currentTurn, "O");
   assert.equal(countSymbol(pvaiHumanO.board, "X"), 1);
+
+  const ignoredP2 = plain(await api.createGame("PVAI", "Alice", "X", "Bad Name!"));
+  assert.equal(ignoredP2.success, true);
+  assert.equal(ignoredP2.players.X.name, "Alice");
+  assert.equal(ignoredP2.players.O.name, "Computer");
+  assert.equal(ignoredP2.players.O.isComputer, true);
 });
 
 test("submitMove plays, enforces rules, and returns exact error codes", async function () {
@@ -293,6 +299,15 @@ test("restart, getState, and configurePlayers preserve state like the backend", 
   assert.equal(pvaiRestart.success, true);
   assert.equal(pvaiRestart.board[0][0], "X");
   assert.equal(pvaiRestart.currentTurn, "O");
+
+  const pvaiFresh = plain(await api.createGame("PVAI", "Alice", "X", ""));
+  const pvaiConfigured = plain(await api.configurePlayers(pvaiFresh.sessionId, "Bob", "O", "Bad Name!"));
+  assert.equal(pvaiConfigured.success, true);
+  assert.equal(pvaiConfigured.players.X.name, "Computer");
+  assert.equal(pvaiConfigured.players.X.isComputer, true);
+  assert.equal(pvaiConfigured.players.O.name, "Bob");
+  assert.equal(pvaiConfigured.board[0][0], "X");
+  assert.equal(pvaiConfigured.currentTurn, "O");
 });
 
 test("draws and wins are recorded on the mock scoreboard across restarts", async function () {

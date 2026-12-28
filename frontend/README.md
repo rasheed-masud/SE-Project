@@ -57,12 +57,13 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Added `frontend/tests/mock-api.test.js` (Node built-in test runner): validation, PvAI flows, error codes, scoreboard/restart behavior, mock AI parity and "never loses" exhaustive search, and live-mode timeout/network error handling.
 
 ## How to run (simple)
-1. **Mock mode:** Open `frontend/index.html` in a browser, or serve `frontend/` with `node scripts/serve-frontend.js` and open `http://localhost:8765/`.
+1. **Mock mode:** Open `frontend/index.html` in a browser, or serve `frontend/` with `node scripts/serve-frontend.js` and open `http://localhost:8765/`. Mock mode opens with a ready sample game; click any empty cell to start playing.
 2. **Live backend mode:**
-   - Start the API: `.\scripts\run-backend.ps1` (Windows) or `java -cp out tictactoe.api.GameHttpServer 8080` after compiling.
+   - Start the API: `.\scripts\run-backend.ps1` (Windows) or `./scripts/run-backend.sh` (Linux/macOS); or compile manually and run `java -cp out tictactoe.api.GameHttpServer 8080`.
    - Serve the frontend: `node scripts/serve-frontend.js` (or `python -m http.server 8765 --directory frontend`).
    - Open `http://localhost:8765/?live=1` (or set `USE_MOCK_DATA = false` in `frontend/api.js`).
 3. **Run frontend tests:** `node --test frontend/tests/mock-api.test.js` (Node 18+).
+4. **How to play:** see the step-by-step "How to Play (after starting up)" section in the [root README](../README.md).
 
 ## API contract (from backend)
 - `POST /api/createGame`
