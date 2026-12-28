@@ -26,31 +26,6 @@ var MOCK_DATA = {
     }
   },
 
-  submitMoveResponse: {
-    success: true,
-    sessionId: "mock-session-123",
-    mode: "PVP",
-    status: "IN_PROGRESS",
-    currentTurn: "O",
-    board: [
-      ["X", "", ""],
-      ["", "", ""],
-      ["", "", ""]
-    ],
-    players: {
-      X: { name: "Player 1", symbol: "X", isComputer: false },
-      O: { name: "Player 2", symbol: "O", isComputer: false }
-    },
-    winner: null,
-    winningLine: null,
-    scoreboard: {
-      xWins: 0,
-      oWins: 0,
-      draws: 0,
-      finishedGames: 0
-    }
-  },
-
   errorResponse: {
     success: false,
     error: {

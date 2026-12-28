@@ -1,0 +1,27 @@
+# Normalize text files to LF in the repository so the project behaves the same
+# on Windows, Linux, and macOS. Without this, a contributor whose Git has
+# core.autocrlf=true can commit shell scripts with CRLF endings, which then fail
+# on Linux/macOS and in CI with "bad interpreter: /bin/bash^M".
+* text=auto
+
+# Keep this file itself (and other repo config) LF.
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
+# Shell scripts must stay LF or bash refuses to run them.
+*.sh        text eol=lf
+*.bash      text eol=lf
+
+# PowerShell and Windows batch files are conventional to check out as CRLF.
+*.ps1       text eol=crlf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+
+# Never apply line-ending conversion to binary assets.
+*.pdf       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.zip       binary

@@ -69,7 +69,7 @@ Once the page is open at **http://localhost:8765/?live=1** (live) or **http://lo
 ### 1. Set up a game
 On the **Ready for a match?** screen:
 1. **Game Mode** - choose **Friends** (Player vs Player) or **vs Computer** (Player vs AI).
-2. **Player 1 Name** (shown as **Your Name** vs Computer) - optional; defaults to `Player 1`. Names must be 1-20 characters using letters, digits, spaces, hyphens, or underscores, and the two players cannot have the same name.
+2. **Player 1 Name** (shown as **Your Name** vs Computer) - optional; defaults to `Player 1`. Names must be 1-20 characters using letters, digits, spaces, hyphens, or underscores (letters and digits can be from any language, so `José` or `张伟` work), and the two players cannot have the same name.
 3. **Mark** - choose **X** or **O**. **X always moves first.**
 4. **Player 2 Name** (Friends mode only) - optional; defaults to `Player 2`. In **vs Computer** mode this field is hidden and the opponent is always **Computer (AI)**.
 5. Click **Start Game**.
@@ -178,7 +178,7 @@ GitHub Actions runs the same backend and frontend checks on every push to `main`
 - **Port 8080 is already in use:** start the backend on another port, e.g. `.\scripts\run-backend.ps1 -Port 9090` (Linux/macOS: `./scripts/run-backend.sh 9090`), then open `http://localhost:8765/?live=1&api=http://localhost:9090` (or change `API_BASE_URL` in `frontend/api.js`).
 - **Live mode shows a connection error toast:** make sure the backend terminal is still running and `http://localhost:8080/health` responds; check that the page URL includes `?live=1` and, if using a custom backend, `&api=...`.
 - **"Your previous game expired" after a reload:** the backend restarted or the session was idle for 60 minutes - click **Start Game** to begin a new game.
-- **Invalid name error:** use 1-20 letters, digits, spaces, hyphens, or underscores; leave the fields blank to use defaults (`Player 1` / `Player 2`), and make both names different.
+- **Invalid name error:** use 1-20 letters, digits, spaces, hyphens, or underscores (any language's letters and digits are accepted); leave the fields blank to use defaults (`Player 1` / `Player 2`), and make both names different.
 - **No sound:** browsers only allow audio after a user gesture - click the page or the speaker button; also check the speaker icon is not muted (muted icon 🔇).
 - **AI takes a moment:** the first minimax move runs on the backend/mock engine; cells stay disabled until the reply returns.
 

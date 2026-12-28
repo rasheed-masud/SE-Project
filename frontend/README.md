@@ -1,6 +1,12 @@
-# Frontend (Day 1)
+# Frontend
 
-This is a very simple frontend for the Tic-Tac-Toe SE project.
+Static, zero-dependency game client for the Tic-Tac-Toe SE project. It runs in two
+modes: **offline mock mode** (`api.js` emulates the backend in the browser) and
+**live mode** against the Java API (`?live=1`).
+
+The day-by-day entries below are kept as a development log. Where an early entry
+describes a button or layout that a later pass removed, the **Final game UI &
+polish** section is the current behavior.
 
 ## Day 1 (done)
 - Created `frontend/` folder
@@ -53,7 +59,7 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Mock AI (`api.js`) now mirrors the backend `AIOpponent` exactly: immediate win, immediate block, then minimax with the same depth scoring and tie-breaking (accelerated with alpha-beta pruning and in-place make/unmake so replies are instant).
 - Mock validation now matches backend error codes/messages (`INVALID_MODE`, `INVALID_SYMBOL`, `INVALID_NAME`, `MALFORMED_REQUEST`, `NOT_YOUR_TURN`, `CELL_OCCUPIED`, `CELL_OUT_OF_RANGE`, `GAME_ALREADY_FINISHED`, `GAME_ALREADY_STARTED`, `GAME_NOT_FOUND`, `UNSUPPORTED_OPERATION`) and session-id handling.
 - Live requests use `AbortController` with a 10-second timeout; aborted requests surface `TIMEOUT` with a readable message instead of leaving the UI locked.
-- Accessibility/UX: cell `aria-label`s include the current symbol or "empty"; status/turn/winner are inside a polite live region; scoreboard labels include player names (`X Wins (Alice): 1`); long session IDs are shortened in the UI with the full ID in the tooltip.
+- Accessibility/UX: cell `aria-label`s include the current symbol or "empty"; status/turn/winner are inside a polite live region; the winner/turn banner is announced through `#srStatus`. (The final UI redesign removed the on-screen session ID and its tooltip, and the scoreboard now shows plain `wins` / `draws` counters next to each player card rather than labels that repeat player names.)
 - Added `frontend/tests/mock-api.test.js` (Node built-in test runner): validation, PvAI flows, error codes, scoreboard/restart behavior, mock AI parity and "never loses" exhaustive search, and live-mode timeout/network error handling.
 
 ## Final game UI & polish (current)
