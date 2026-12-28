@@ -54,6 +54,9 @@
 
   var boardElement = $("board");
   var cells = document.querySelectorAll(".cell");
+  var winLineSvg = $("winLineSvg");
+  var winLinePath = $("winLinePath");
+  var confettiLayer = $("confettiLayer");
 
   var resultOverlay = $("resultOverlay");
   var resultBadge = $("resultBadge");
@@ -86,14 +89,121 @@
     }
   }
 
+  var SOUND_ON_SVG =
+    '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M11 5L6 9H2v6h4l5 4V5z"/>' +
+    '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
+    '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' +
+    "</svg>";
+
+  var SOUND_OFF_SVG =
+    '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M11 5L6 9H2v6h4l5 4V5z"/>' +
+    '<line x1="23" y1="9" x2="17" y2="15"/>' +
+    '<line x1="17" y1="9" x2="23" y2="15"/>' +
+    "</svg>";
+
+  var MARK_X_SVG =
+    '<svg class="mark-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path class="draw-stroke-1" d="M22 22 L78 78" stroke="currentColor" stroke-width="14"/>' +
+    '<path class="draw-stroke-2" d="M78 22 L22 78" stroke="currentColor" stroke-width="14"/>' +
+    "</svg>";
+
+  var MARK_O_SVG =
+    '<svg class="mark-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<circle class="draw-circle" cx="50" cy="50" r="30" stroke="currentColor" stroke-width="14"/>' +
+    "</svg>";
+
+  var BADGE_WIN_SVG =
+    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>' +
+    '<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>' +
+    '<path d="M4 22h16"/>' +
+    '<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>' +
+    '<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>' +
+    '<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' +
+    "</svg>";
+
+  var BADGE_DRAW_SVG =
+    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="5" y1="9" x2="19" y2="9"/>' +
+    '<line x1="5" y1="15" x2="19" y2="15"/>' +
+    "</svg>";
+
+  var BADGE_AI_SVG =
+    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="4" y="5" width="16" height="12" rx="2"/>' +
+    '<path d="M8 21h8M12 17v4"/>' +
+    '<circle cx="9" cy="11" r="1.1" fill="currentColor" stroke="none"/>' +
+    '<circle cx="15" cy="11" r="1.1" fill="currentColor" stroke="none"/>' +
+    "</svg>";
+
   function syncSoundButton() {
     var muted = window.GameSounds && typeof window.GameSounds.isMuted === "function"
       ? window.GameSounds.isMuted()
       : false;
-    soundIcon.textContent = muted ? "🔇" : "🔊";
+    soundIcon.innerHTML = muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
     soundToggleBtn.setAttribute("aria-pressed", muted ? "false" : "true");
     soundToggleBtn.setAttribute("aria-label", "Sound effects");
     soundToggleBtn.title = muted ? "Sound off" : "Sound on";
+  }
+
+  function clearWinLine() {
+    if (!winLineSvg || !winLinePath) return;
+    winLineSvg.classList.remove("active");
+    winLinePath.style.strokeDasharray = "";
+    winLinePath.style.strokeDashoffset = "";
+  }
+
+  function drawWinLine(winningLine) {
+    if (!winLineSvg || !winLinePath) return;
+    if (!winningLine || winningLine.length < 3) {
+      clearWinLine();
+      return;
+    }
+    var start = winningLine[0];
+    var end = winningLine[winningLine.length - 1];
+    var x1 = start[1] * 100 + 50;
+    var y1 = start[0] * 100 + 50;
+    var x2 = end[1] * 100 + 50;
+    var y2 = end[0] * 100 + 50;
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var extend = 26;
+    if (len > 0) {
+      x1 -= (dx / len) * extend;
+      y1 -= (dy / len) * extend;
+      x2 += (dx / len) * extend;
+      y2 += (dy / len) * extend;
+    }
+    var totalLen = len + extend * 2;
+    winLinePath.setAttribute("x1", String(x1));
+    winLinePath.setAttribute("y1", String(y1));
+    winLinePath.setAttribute("x2", String(x2));
+    winLinePath.setAttribute("y2", String(y2));
+    winLinePath.style.strokeDasharray = String(totalLen);
+    winLinePath.style.strokeDashoffset = String(totalLen);
+    winLineSvg.classList.remove("active");
+    void winLineSvg.getBoundingClientRect();
+    winLineSvg.classList.add("active");
+  }
+
+  function spawnConfetti() {
+    if (!confettiLayer) return;
+    confettiLayer.innerHTML = "";
+    var colors = ["#D94E28", "#1E5B94", "#EAB308", "#1C1B19", "#E07A5F", "#3D7EA6"];
+    for (var i = 0; i < 28; i++) {
+      var piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.round(Math.random() * 100) + "%";
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty("--drift", Math.round((Math.random() - 0.5) * 160) + "px");
+      piece.style.setProperty("--rot", Math.round(320 + Math.random() * 520) + "deg");
+      piece.style.setProperty("--dur", (1.35 + Math.random() * 0.9).toFixed(2) + "s");
+      piece.style.setProperty("--delay", (Math.random() * 0.25).toFixed(2) + "s");
+      confettiLayer.appendChild(piece);
+    }
   }
 
   function announce(text) {
@@ -261,6 +371,10 @@
     for (var c = 0; c < cells.length; c++) {
       cells[c].classList.remove("pop");
     }
+    clearWinLine();
+    if (confettiLayer) {
+      confettiLayer.innerHTML = "";
+    }
   }
 
   function renderBoard(gameState, animate) {
@@ -273,7 +387,22 @@
       var value = gameState.board[row][col];
       var previousValue = previousBoard ? previousBoard[row][col] : value;
 
-      cell.textContent = value;
+      if (value === "X") {
+        if (cell.getAttribute("data-mark") !== "X") {
+          cell.innerHTML = MARK_X_SVG;
+          cell.setAttribute("data-mark", "X");
+        }
+      } else if (value === "O") {
+        if (cell.getAttribute("data-mark") !== "O") {
+          cell.innerHTML = MARK_O_SVG;
+          cell.setAttribute("data-mark", "O");
+        }
+      } else {
+        if (cell.getAttribute("data-mark") !== "") {
+          cell.innerHTML = "";
+          cell.setAttribute("data-mark", "");
+        }
+      }
       cell.classList.remove("symbol-x", "symbol-o", "winning-cell");
       if (value === "X") {
         cell.classList.add("symbol-x");
@@ -288,12 +417,12 @@
       if (animate && value && !previousValue) {
         (function (target) {
           target.classList.remove("pop");
-          // Restart the CSS animation on rapid consecutive moves.
+          // Restart the CSS stroke animation on newly placed marks.
           void target.offsetWidth;
           target.classList.add("pop");
           popTimers.push(window.setTimeout(function () {
             target.classList.remove("pop");
-          }, 340));
+          }, 360));
         })(cell);
       }
       cell.setAttribute(
@@ -301,6 +430,7 @@
         "Row " + (row + 1) + ", Column " + (col + 1) + ", " + (value || "empty")
       );
     }
+    drawWinLine(winningLine);
   }
 
   function renderResult(gameState, announceIt) {
@@ -308,6 +438,9 @@
     var wasHidden = resultOverlay.hidden;
     if (!isFinished) {
       resultOverlay.hidden = true;
+      if (confettiLayer) {
+        confettiLayer.innerHTML = "";
+      }
       return;
     }
 
@@ -316,25 +449,32 @@
     var winnerIsComputer = !!(winner && winner.isComputer);
     var isPvai = gameState.mode === "PVAI";
 
+    resultBadge.classList.remove("is-draw", "is-ai");
     if (gameState.status === "DRAW") {
-      resultBadge.textContent = "🤝";
-      resultTitle.textContent = "It's a Draw!";
-      resultSubtitle.textContent = "Nobody could break through. Go again?";
+      resultBadge.classList.add("is-draw");
+      resultBadge.innerHTML = BADGE_DRAW_SVG;
+      resultTitle.textContent = "It’s a draw";
+      resultSubtitle.textContent = "Evenly matched. Go again?";
+    } else if (winnerIsComputer) {
+      resultBadge.classList.add("is-ai");
+      resultBadge.innerHTML = BADGE_AI_SVG;
+      resultTitle.textContent = "Computer wins";
+      resultSubtitle.textContent = "Three in a row with " + winnerSymbol + ". Try a different opening.";
     } else {
-      resultBadge.textContent = "🏆";
-      if (winnerIsComputer) {
-        resultTitle.textContent = "Computer Wins!";
-      } else if (isPvai) {
-        resultTitle.textContent = "You Win!";
+      resultBadge.innerHTML = BADGE_WIN_SVG;
+      if (isPvai) {
+        resultTitle.textContent = "You win!";
       } else {
-        resultTitle.textContent = (winner ? winner.name : winnerSymbol) + " Wins!";
+        resultTitle.textContent = (winner ? winner.name : winnerSymbol) + " wins!";
       }
-      resultSubtitle.textContent = "Three in a row with " + winnerSymbol +
-        (winner ? " — " + (winnerIsComputer ? "the AI takes the round." : "great play!") : "!");
+      resultSubtitle.textContent = "Three in a row with " + winnerSymbol + ".";
     }
 
     resultOverlay.hidden = false;
     if (wasHidden) {
+      if (gameState.status !== "DRAW" && !winnerIsComputer) {
+        spawnConfetti();
+      }
       window.setTimeout(function () {
         if (!resultOverlay.hidden) {
           playAgainBtn.focus();
@@ -439,10 +579,10 @@
         turnText.textContent = "Computer wins this round";
         statusAnnouncement = "Computer wins this round.";
       } else if (isPvai) {
-        turnText.textContent = "You win! Three in a row 🎉";
+        turnText.textContent = "You win! Three in a row";
         statusAnnouncement = "You win!";
       } else {
-        turnText.textContent = winnerLabel + " wins! Three in a row 🎉";
+        turnText.textContent = winnerLabel + " wins! Three in a row";
         statusAnnouncement = winnerLabel + " wins!";
       }
     }
