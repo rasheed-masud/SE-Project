@@ -56,14 +56,22 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - Accessibility/UX: cell `aria-label`s include the current symbol or "empty"; status/turn/winner are inside a polite live region; scoreboard labels include player names (`X Wins (Alice): 1`); long session IDs are shortened in the UI with the full ID in the tooltip.
 - Added `frontend/tests/mock-api.test.js` (Node built-in test runner): validation, PvAI flows, error codes, scoreboard/restart behavior, mock AI parity and "never loses" exhaustive search, and live-mode timeout/network error handling.
 
+## Final game UI & polish (current)
+- Replaced the dashboard/status-panel layout with a real game flow: **setup screen -> game screen -> victory/draw modal**, with a glass-style 3x3 board, animated marks, active-turn player cards, live scoreboard, and gold winning-line highlight.
+- Added **Web Audio sound effects** (`sounds.js`): clicks, X/O placement, AI reply, game start, win fanfare, draw, and error sounds; no external audio files. The top-right speaker button toggles sound and remembers the choice in `localStorage`.
+- Removed the in-game **Configure Players** and **Refresh State** buttons (the backend `configurePlayers` route remains for API clients/tests). Changing players/mode is handled by **Change Mode / Players** / **New Game** returning to the setup screen; **Restart Round** / **Play Again** start a new round with the same players and scoreboard.
+- Live-mode reload restores the saved session directly into the game screen; errors and notices appear as compact toast messages.
+- `api.js` supports deployment configuration via `window.TTT_API_BASE_URL` or the `?live=1&api=https://your-backend` query parameter.
+- Tests: `mock-api.test.js` (mock API parity + deployment URL config) and `sounds.test.js` (sound synthesis + mute persistence).
+
 ## How to run (simple)
-1. **Mock mode:** Open `frontend/index.html` in a browser, or serve `frontend/` with `node scripts/serve-frontend.js` and open `http://localhost:8765/`. Mock mode opens with a ready sample game; click any empty cell to start playing.
+1. **Mock mode:** Open `frontend/index.html` in a browser, or serve `frontend/` with `node scripts/serve-frontend.js` and open `http://localhost:8765/`. Choose a mode on the setup screen and click **Start Game**.
 2. **Live backend mode:**
    - Start the API: `.\scripts\run-backend.ps1` (Windows) or `./scripts/run-backend.sh` (Linux/macOS); or compile manually and run `java -cp out tictactoe.api.GameHttpServer 8080`.
    - Serve the frontend: `node scripts/serve-frontend.js` (or `python -m http.server 8765 --directory frontend`).
-   - Open `http://localhost:8765/?live=1` (or set `USE_MOCK_DATA = false` in `frontend/api.js`).
-3. **Run frontend tests:** `node --test frontend/tests/mock-api.test.js` (Node 18+).
-4. **How to play:** see the step-by-step "How to Play (after starting up)" section in the [root README](../README.md).
+   - Open `http://localhost:8765/?live=1` (or set `USE_MOCK_DATA = false` in `frontend/api.js`; for a hosted backend add `&api=https://your-backend`).
+3. **Run frontend tests:** `node --test frontend/tests/mock-api.test.js frontend/tests/sounds.test.js` (Node 18+).
+4. **How to play:** see the step-by-step "How to Play (after starting up)" section in the [root README](../README.md). Deployment steps are in the "Deployment & Publishing" section there too.
 
 ## API contract (from backend)
 - `POST /api/createGame`
@@ -73,6 +81,8 @@ This is a very simple frontend for the Tic-Tac-Toe SE project.
 - `POST /api/restartGame`
 - `GET /health`
 
-When backend is ready, set in `api.js`:
+When backend is ready, use `?live=1` (optionally `&api=https://your-backend`) or set in `api.js`:
 - `USE_MOCK_DATA = false`
 - `API_BASE_URL = "http://localhost:8080"` (or your backend URL)
+
+The backend `configurePlayers` endpoint is still part of the API contract even though the game screen no longer shows a Configure Players button.
