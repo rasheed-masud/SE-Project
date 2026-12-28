@@ -98,6 +98,11 @@ function formatPlayerLabel(player, fallbackName) {
   return player.isComputer ? player.name + " (AI)" : player.name;
 }
 
+function formatSessionId(sessionId) {
+  if (!sessionId || sessionId.length <= 12) return sessionId || "-";
+  return sessionId.slice(0, 8) + "...";
+}
+
 function saveSessionId(sessionId) {
   try {
     if (sessionId) {
@@ -140,13 +145,17 @@ function updateScreen(gameState) {
     winnerText.textContent = "Winner: -";
   }
 
-  sessionText.textContent = "Session: " + gameState.sessionId;
+  sessionText.textContent = "Session: " + formatSessionId(gameState.sessionId);
+  sessionText.title = gameState.sessionId;
 
-  scoreXText.textContent = "X Wins: " + gameState.scoreboard.xWins;
-  scoreOText.textContent = "O Wins: " + gameState.scoreboard.oWins;
+  var scoreXName = (gameState.players && gameState.players.X && gameState.players.X.name) || "X";
+  var scoreOName = (gameState.players && gameState.players.O && gameState.players.O.name) || "O";
+  scoreXText.textContent = "X Wins (" + scoreXName + "): " + gameState.scoreboard.xWins;
+  scoreOText.textContent = "O Wins (" + scoreOName + "): " + gameState.scoreboard.oWins;
   scoreDrawsText.textContent = "Draws: " + gameState.scoreboard.draws;
   scoreTotalText.textContent = "Games Played: " + gameState.scoreboard.finishedGames;
 
+  var winningLine = gameState.winningLine || [];
   for (var i = 0; i < cells.length; i++) {
     var cell = cells[i];
     var row = Number(cell.getAttribute("data-row"));
@@ -159,12 +168,15 @@ function updateScreen(gameState) {
     } else if (value === "O") {
       cell.classList.add("symbol-o");
     }
-    var line = gameState.winningLine || [];
-    for (var j = 0; j < line.length; j++) {
-      if (line[j][0] === row && line[j][1] === col) {
+    for (var j = 0; j < winningLine.length; j++) {
+      if (winningLine[j][0] === row && winningLine[j][1] === col) {
         cell.classList.add("winning-cell");
       }
     }
+    cell.setAttribute(
+      "aria-label",
+      "Row " + (row + 1) + ", Column " + (col + 1) + ", " + (value ? value : "empty")
+    );
   }
 
   syncControlStates();
