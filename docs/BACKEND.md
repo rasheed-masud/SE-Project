@@ -1,13 +1,13 @@
 # Backend Architecture (`src/tictactoe/`)
 
 ## Package Map
-- `tictactoe.api` — `GameService` (synchronized session/game orchestration), `JsonUtil` (dependency-free JSON serializer & parser), `GameHttpServer` (JDK `com.sun.net.httpserver.HttpServer` on port `8080` with CORS)
+- `tictactoe.api` — `GameService` (synchronized session/game orchestration), `JsonUtil` (dependency-free JSON serializer & parser with 64-level nesting guard and trailing-data rejection), `GameHttpServer` (JDK `com.sun.net.httpserver.HttpServer` on port `8080` with CORS, `/health`, `/api/*` JSON fallback, 16 KB body cap, virtual-thread executor, and `INTERNAL_ERROR` fallback)
 - `tictactoe.engine` — `GameRulesEngine` (pure move validation, board parity validation, win/draw evaluation; zero web or storage imports)
 - `tictactoe.ai` — `AIOpponent` (minimax opponent using `GameRulesEngine` only)
 - `tictactoe.store` — `SessionStore` (`ConcurrentHashMap` with 60-minute inactivity TTL)
 - `tictactoe.model` — `Board`, `Symbol`, `Move`, `Player`, `Scoreboard`, `GameSession`, `GameMode`, `GameStatus`
 - `tictactoe.error` — `ErrorCode`, `GameException`
-- `tictactoe.test` — `Day2Test`, `Day3Test`
+- `tictactoe.test` — `Day2Test`, `Day3Test`, `AiOpponentTest`, `GameServiceTest`, `JsonUtilTest`, `HttpApiTest`, `AllTests`
 
 ## Key Flows
 
@@ -28,7 +28,17 @@
 ## Build & Run
 ```bash
 mkdir -p out
-find src -name "*.java" > /tmp/sources.txt
-javac -d out @/tmp/sources.txt
+find src -name "*.java" > out/sources.txt
+javac -d out @out/sources.txt
 java -cp out tictactoe.api.GameHttpServer 8080
 ```
+
+Or on Windows PowerShell: `.\scripts\run-backend.ps1` (optionally `-Port 9090`).
+
+## HTTP Server Notes
+- Each `/api/*` endpoint is a `POST` route; `OPTIONS` returns `204` with CORS headers; any other `/api/*` path falls back to a JSON `404 UNSUPPORTED_OPERATION` response with CORS headers.
+- `GET /health` returns `{"success":true,"status":"ok"}` for readiness checks.
+- Request bodies are capped at 16 KB and JSON nesting at 64 levels; violations return `400 MALFORMED_REQUEST` with a plain-English message.
+- The server uses a virtual-thread-per-task executor (`Executors.newVirtualThreadPerTaskExecutor()`), while `GameService` methods remain `synchronized` for session consistency.
+- Unexpected `RuntimeException`s are logged to `stderr` and returned as `500 INTERNAL_ERROR` without leaking details; `GameException`s are mapped to their documented status codes.
+- A JVM shutdown hook stops the server cleanly.

@@ -3,6 +3,8 @@
 Base URL (local): `http://localhost:8080`  
 Transport: `POST` with `Content-Type: application/json` (CORS enabled via `GameHttpServer`).
 
+Request limits: bodies larger than **16 KB** are rejected with `400 MALFORMED_REQUEST`, JSON nesting deeper than **64** levels is rejected with `400 MALFORMED_REQUEST`, trailing data after the JSON object is rejected, and string fields must be JSON strings (numbers/booleans are rejected with `400 MALFORMED_REQUEST`).
+
 ## Shared Game-State Response (`200 OK`)
 
 Every successful endpoint returns the full session state serialized by `JsonUtil.gameStateJson`:
@@ -90,6 +92,15 @@ Clears the board and resets status/turn (`X` starts) while preserving `mode`, `p
 }
 ```
 
+### 6. `GET /health`
+Lightweight readiness check (CORS enabled). Returns `200 OK`:
+```json
+{
+  "success": true,
+  "status": "ok"
+}
+```
+
 ## Error Response Format
 
 Serialized by `JsonUtil.errorJson` with the matching HTTP status code from `ErrorCode`:
@@ -107,16 +118,16 @@ Serialized by `JsonUtil.errorJson` with the matching HTTP status code from `Erro
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `MALFORMED_REQUEST` | 400 | Missing/invalid JSON or required fields |
+| `MALFORMED_REQUEST` | 400 | Missing/invalid JSON, required fields, non-string string fields, trailing data, body over 16 KB, or JSON nested deeper than 64 levels |
 | `INVALID_MODE` | 400 | Mode is not `PVP` or `PVAI` |
 | `INVALID_SYMBOL` | 400 | Symbol is not `X` or `O` |
 | `INVALID_NAME` | 400 | Name invalid (`1–20` chars `[A-Za-z0-9 _-]`) or duplicate |
 | `CELL_OUT_OF_RANGE` | 400 | Row/col outside `0..2` |
 | `GAME_NOT_FOUND` | 404 | Unknown or expired `sessionId` |
-| `UNSUPPORTED_OPERATION` | 404 | Unknown endpoint or non-`POST` method |
+| `UNSUPPORTED_OPERATION` | 404 | Unknown `/api/*` endpoint (JSON + CORS fallback) or non-`POST` method |
 | `NOT_YOUR_TURN` | 409 | Submitted symbol does not match `currentTurn` |
 | `CELL_OCCUPIED` | 409 | Target cell already contains `X` or `O` |
 | `GAME_ALREADY_FINISHED` | 409 | Move submitted after win or draw |
 | `GAME_ALREADY_STARTED` | 409 | `configurePlayers` called after moves exist |
 | `INVALID_BOARD_STATE` | 500 | Illegal board parity or dual-winner state |
-| `INTERNAL_ERROR` | 500 | Unexpected server error |
+| `INTERNAL_ERROR` | 500 | Unexpected server error (logged to stderr; details are not leaked to the client) |
