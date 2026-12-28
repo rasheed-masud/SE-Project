@@ -111,7 +111,9 @@ public final class JsonUtil {
     // Minimal flat JSON parser for this API's simple payloads.
     public static Map<String, Object> parseObject(String json) {
         try {
-            Object value = new SimpleJsonParser(json).parseValue();
+            SimpleJsonParser parser = new SimpleJsonParser(json);
+            Object value = parser.parseValue();
+            parser.ensureEnd();
             if (!(value instanceof Map)) {
                 throw new GameException(ErrorCode.MALFORMED_REQUEST);
             }
@@ -129,7 +131,7 @@ public final class JsonUtil {
         Object v = map.get(key);
         if (v == null) return null;
         if (v instanceof String) return (String) v;
-        return String.valueOf(v);
+        throw new GameException(ErrorCode.MALFORMED_REQUEST);
     }
 
     public static Integer getInt(Map<String, Object> map, String key) {
@@ -149,20 +151,36 @@ public final class JsonUtil {
 
     // Very small JSON parser (objects, arrays, strings, numbers, true/false/null).
     static class SimpleJsonParser {
+        static final int MAX_DEPTH = 64;
+
         private final String s;
         private int i;
+        private int depth;
 
         SimpleJsonParser(String s) {
             this.s = s == null ? "" : s;
             this.i = 0;
         }
 
+        void ensureEnd() {
+            skipWs();
+            if (i != s.length()) {
+                throw new RuntimeException("trailing data");
+            }
+        }
+
         Object parseValue() {
             skipWs();
             if (i >= s.length()) throw new RuntimeException("empty");
             char c = s.charAt(i);
-            if (c == '{') return parseObject();
-            if (c == '[') return parseArray();
+            if (c == '{' || c == '[') {
+                if (++depth > MAX_DEPTH) throw new RuntimeException("nesting too deep");
+                try {
+                    return c == '{' ? parseObject() : parseArray();
+                } finally {
+                    depth--;
+                }
+            }
             if (c == '"') return parseString();
             if (c == 't') return parseLiteral("true", Boolean.TRUE);
             if (c == 'f') return parseLiteral("false", Boolean.FALSE);
