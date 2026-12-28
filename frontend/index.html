@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tic-Tac-Toe (SE Project)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,9 +45,11 @@
       <h2>Game Status</h2>
       <p id="modeText">Mode: -</p>
       <p id="playersText">Players: -</p>
-      <p id="statusText">No game yet.</p>
-      <p id="turnText">Turn: -</p>
-      <p id="winnerText">Winner: -</p>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p id="statusText">No game yet.</p>
+        <p id="turnText">Turn: -</p>
+        <p id="winnerText">Winner: -</p>
+      </div>
       <p id="sessionText">Session: -</p>
       <button id="refreshStateBtn" class="btn-secondary" type="button" disabled>Refresh State</button>
     </div>

@@ -1,6 +1,8 @@
 package tictactoe.error;
 
 public class GameException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
     private final ErrorCode code;
     private final String message;
 
