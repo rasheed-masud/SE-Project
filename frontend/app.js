@@ -74,6 +74,12 @@
     }
   }
 
+  function vibrateDevice(effect) {
+    if (window.GameDevice && typeof window.GameDevice.vibrate === "function") {
+      window.GameDevice.vibrate(effect);
+    }
+  }
+
   function unlockSound() {
     if (window.GameSounds && typeof window.GameSounds.unlock === "function") {
       window.GameSounds.unlock();
@@ -460,6 +466,7 @@
 
     if (justFinished) {
       var outcomeSound = gameState.status === "DRAW" ? "draw" : "win";
+      vibrateDevice(outcomeSound);
       var hasNewMoves = previousBoard && gameState.board.some(function (row, r) {
         return row.some(function (value, c) {
           return value && !previousBoard[r][c];
@@ -484,6 +491,7 @@
 
   function handleApiError(error) {
     playSound("error");
+    vibrateDevice("error");
     if (error && error.code === "GAME_NOT_FOUND") {
       clearSavedSessionId();
       currentSessionId = null;
@@ -569,6 +577,7 @@
     }
 
     var symbol = currentGameState.currentTurn;
+    vibrateDevice("place");
     runAction(function () {
       return submitMove(currentSessionId, symbol, row, col);
     }).then(function (response) {
@@ -611,12 +620,14 @@
   function handleModeClick(event) {
     unlockSound();
     playSound("click");
+    vibrateDevice("tap");
     setMode(event.currentTarget.getAttribute("data-mode"));
   }
 
   function handleMarkClick(event) {
     unlockSound();
     playSound("click");
+    vibrateDevice("tap");
     setSymbol(event.currentTarget.getAttribute("data-symbol"));
   }
 
@@ -684,6 +695,31 @@
 
     document.addEventListener("pointerdown", unlockSound, { once: true });
     document.addEventListener("keydown", unlockSound, { once: true });
+
+    if (window.GameDevice && typeof window.GameDevice.init === "function") {
+      window.GameDevice.init({
+        isGameActive: function () {
+          return !gameScreen.hidden && resultOverlay.hidden;
+        },
+        getCells: function () {
+          return cells;
+        },
+        onCellShortcut: function (row, col) {
+          for (var i = 0; i < cells.length; i++) {
+            if (Number(cells[i].getAttribute("data-row")) === row &&
+                Number(cells[i].getAttribute("data-col")) === col) {
+              if (!cells[i].disabled) {
+                cells[i].click();
+              }
+              return;
+            }
+          }
+        },
+        onRestart: handleRestart,
+        onNewGame: goToSetup,
+        onToggleSound: handleSoundToggle
+      });
+    }
 
     syncSoundButton();
     setMode("PVP");

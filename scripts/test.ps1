@@ -13,7 +13,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 if (Get-Command node -ErrorAction SilentlyContinue) {
-    & node --test (Join-Path $root "frontend\tests\mock-api.test.js") (Join-Path $root "frontend\tests\sounds.test.js")
+    & node --test (Join-Path $root "frontend\tests\mock-api.test.js") (Join-Path $root "frontend\tests\sounds.test.js") (Join-Path $root "frontend\tests\device.test.js")
     exit $LASTEXITCODE
 } else {
     Write-Warning "Node.js was not found; skipping the frontend mock tests."

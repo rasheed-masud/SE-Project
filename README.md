@@ -2,6 +2,12 @@
 
 Full-stack **Tic-Tac-Toe** game engine and web frontend built for **Software Engineering (Fall 2026 - Group 10)** following Deliverables D1-D6.
 
+## Play Online (No Setup Required)
+Share this link with anyone on **mobile or desktop** to play instantly in the browser:
+- **Live game:** https://rasheed-masud.github.io/SE-Project/
+
+It runs the complete game (Player vs Player and unbeatable minimax AI, scoreboard, sound effects, haptics, and keyboard shortcuts) with zero installation or backend startup. To connect a deployed Java backend for server-side sessions, append `?live=1&api=https://<your-backend>`.
+
 ## Team & Roles
 - **Muhammad Rasheed Masud (`BSDSF24A053`)** - Group Lead, Team Coordinator & Scrum Master
 - **Muhammad Ahmad Qaim (`BSDSF24A051`)** - Backend & Architecture Lead
@@ -10,6 +16,7 @@ Full-stack **Tic-Tac-Toe** game engine and web frontend built for **Software Eng
 
 ## Features
 - **Real game UI:** setup screen, glass-style 3x3 board, active-turn player cards with live scoreboard, animated X/O marks, gold winning-line highlight, victory/draw modal, and toast notifications instead of raw status panels.
+- **Mobile & desktop module (`frontend/device.js`):** responsive portrait/landscape layouts, `100dvh` / safe-area inset handling for notched phones, touch-friendly controls (`touch-action: manipulation`, no sticky hover states), optional haptic feedback on touch devices, installable PWA manifest (`frontend/manifest.json`), and desktop keyboard shortcuts (`1`–`9`, arrow keys, `R` restart, `N` new game, `M` mute).
 - **Sound effects:** click, mark placement, AI move, game start, victory fanfare, draw, and error sounds synthesized with the Web Audio API (no audio files needed), with a persistent mute toggle.
 - **Player vs Player (`PVP`)** and **Player vs AI (`PVAI`)** modes. The minimax AI never loses and automatically opens when it is assigned `X`; after every human move the AI replies automatically.
 - **Scoreboard & state persistence:** tracks `X` wins, `O` wins, draws, and games played across rounds; reloading the page in live mode restores the active session via `localStorage` + `getState`.
@@ -110,7 +117,10 @@ Problems appear as a toast at the bottom of the screen (red for errors), for exa
 ## Deployment & Publishing
 
 ### Current status
-The backend is **not deployed to a public server yet** - it runs locally at `http://localhost:8080` (from `scripts/run-backend.ps1` / `run-backend.sh`). The frontend is plain static files in `frontend/` and works locally at `http://localhost:8765/`. Nothing in the repo requires a cloud account to play locally, and the repo is now ready to publish with the steps below.
+The static game frontend is configured to auto-deploy to **GitHub Pages** via `.github/workflows/pages.yml` whenever `main` is updated:
+- **Public URL:** https://rasheed-masud.github.io/SE-Project/
+
+Anyone opening that link plays immediately on mobile or desktop with no setup (using the built-in browser engine with identical rules and minimax AI). The optional Java backend is **not deployed to a cloud host yet** — it runs locally at `http://localhost:8080` (from `scripts/run-backend.ps1` / `run-backend.sh`) and can be deployed to Render/Railway/Fly.io using the steps below if you want server-side sessions via `?live=1&api=<url>`.
 
 ### Publish the backend (Docker / Render / Railway / Fly.io)
 The backend is a single JDK 21 HTTP server and reads the `PORT` environment variable when no port argument is given (defaults to `8080`), so it works on any container host.
@@ -166,8 +176,8 @@ javac -Xlint:all -d out @sources
 # run all Java test suites (Day2, Day3, Day7, AI, GameService, JsonUtil, HTTP API)
 java -cp out tictactoe.test.AllTests
 
-# run frontend tests (mock API + sound effects, Node built-in test runner)
-node --test frontend/tests/mock-api.test.js frontend/tests/sounds.test.js
+# run frontend tests (mock API + sound effects + mobile/desktop device module, Node built-in test runner)
+node --test frontend/tests/mock-api.test.js frontend/tests/sounds.test.js frontend/tests/device.test.js
 ```
 
 GitHub Actions runs the same backend and frontend checks on every push to `main` and every pull request (`.github/workflows/ci.yml`).
@@ -184,12 +194,13 @@ GitHub Actions runs the same backend and frontend checks on every push to `main`
 
 ## Repository Structure
 - `src/tictactoe/` - Java backend (`api/`, `engine/`, `ai/`, `store/`, `model/`, `error/`, `test/`)
-- `frontend/` - Static game client (`index.html`, `style.css`, `app.js`, `api.js`, `sounds.js`, `mock-data.js`, `favicon.svg`, `README.md`) and `tests/`
+- `frontend/` - Static game client (`index.html`, `style.css`, `app.js`, `api.js`, `sounds.js`, `device.js`, `manifest.json`, `mock-data.js`, `favicon.svg`, `README.md`) and `tests/`
 - `docs/` - Architecture, API contract, testing notes, and Day 1-7 development logs (`API.md`, `BACKEND.md`, `TESTING.md`, `DAY-1.md`-`DAY-7.md`)
 - `scripts/` - Cross-platform helpers (`run-backend.ps1`, `run-backend.sh`, `test.ps1`, `test.sh`, `serve-frontend.js`)
 - `Dockerfile`, `.dockerignore`, `render.yaml` - Backend container build and Render blueprint
 - `netlify.toml` - Static frontend publish config (`frontend/`)
 - `.github/workflows/ci.yml` - Continuous integration (Java backend + Node frontend tests)
+- `.github/workflows/pages.yml` - Automatic GitHub Pages deployment for `frontend/`
 - `Deliverable 1.pdf` - `Deliverable 6.pdf` - Official course deliverables
 - `PROJECT_EXECUTION_PLAN.md` - 7-day Sprint 4 execution and integration plan
 

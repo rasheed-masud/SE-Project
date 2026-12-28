@@ -2,11 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A modern Tic-Tac-Toe game with Player vs Player and Player vs AI modes.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="A modern Tic-Tac-Toe game with Player vs Player and Player vs AI modes for mobile and desktop.">
   <meta name="theme-color" content="#080c1f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tic-Tac-Toe">
   <title>Tic-Tac-Toe | SE Project</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -164,6 +170,7 @@
           </button>
           <button id="changeSetupBtn" class="btn btn-ghost" type="button">Change Mode / Players</button>
         </div>
+        <p class="desktop-hint" aria-hidden="true">Keys: <kbd>1</kbd>–<kbd>9</kbd> or Arrows to play · <kbd>R</kbd> restart · <kbd>N</kbd> new game · <kbd>M</kbd> sound</p>
       </section>
     </main>
 
@@ -187,10 +194,11 @@
     <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
-  <!-- Load mock data first, then API client, sounds, and app -->
+  <!-- Load mock data first, then API client, sounds, device module, and app -->
   <script src="mock-data.js"></script>
   <script src="api.js"></script>
   <script src="sounds.js"></script>
+  <script src="device.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
