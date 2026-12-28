@@ -183,7 +183,8 @@ function normalizeMockSymbol(value) {
 function buildMockPlayers(mode, player1Name, player1Symbol, player2Name) {
   var p1Name = (player1Name || "").trim() || "Player 1";
   var p2IsComputer = mode === "PVAI";
-  var p2Name = (player2Name || "").trim() || (p2IsComputer ? "Computer" : "Player 2");
+  // In PVAI the opponent is always "Computer"; ignore any Player 2 name.
+  var p2Name = p2IsComputer ? "Computer" : ((player2Name || "").trim() || "Player 2");
 
   if (!isValidMockName(p1Name) || !isValidMockName(p2Name)) {
     return null;
@@ -196,9 +197,6 @@ function buildMockPlayers(mode, player1Name, player1Symbol, player2Name) {
   var p1SymbolValue = rawSymbol === "" ? "X" : normalizeMockSymbol(rawSymbol);
   if (p1SymbolValue === null) {
     return null;
-  }
-  if (p2IsComputer) {
-    p2Name = "Computer";
   }
 
   if (p1SymbolValue === "X") {

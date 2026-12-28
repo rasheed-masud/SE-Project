@@ -124,7 +124,9 @@ function loadSavedSessionId() {
 function updateScreen(gameState) {
   currentGameState = gameState;
   currentSessionId = gameState.sessionId;
-  saveSessionId(currentSessionId);
+  if (!USE_MOCK_DATA) {
+    saveSessionId(currentSessionId);
+  }
 
   var modeLabel = gameState.mode === "PVAI" ? "Player vs AI (PvAI)" : "Player vs Player (PvP)";
   modeText.textContent = "Mode: " + modeLabel;
@@ -216,7 +218,7 @@ function handleCreateGame() {
   var mode = modeSelect.value;
   var player1Name = player1NameInput.value;
   var player1Symbol = player1SymbolSelect.value;
-  var player2Name = player2NameInput.value;
+  var player2Name = mode === "PVAI" ? "" : player2NameInput.value;
 
   runAction("Creating game...", function () {
     return createGame(mode, player1Name, player1Symbol, player2Name);
@@ -231,7 +233,8 @@ function handleConfigurePlayers() {
 
   var player1Name = player1NameInput.value;
   var player1Symbol = player1SymbolSelect.value;
-  var player2Name = player2NameInput.value;
+  var sessionMode = currentGameState ? currentGameState.mode : modeSelect.value;
+  var player2Name = sessionMode === "PVAI" ? "" : player2NameInput.value;
 
   runAction("Updating players...", function () {
     return configurePlayers(currentSessionId, player1Name, player1Symbol, player2Name);
