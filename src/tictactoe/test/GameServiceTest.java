@@ -18,6 +18,7 @@ public class GameServiceTest {
         testCreateGameValidation();
         testPvaiHumanMovesFirst();
         testPvaiAiOpensWhenHumanIsO();
+        testPvaiIgnoresPlayer2Name();
         testConfigurePlayers();
         testConfigurePlayersRejectsAfterMove();
         testSubmitMoveValidation();
@@ -95,6 +96,22 @@ public class GameServiceTest {
         final String id = session.getSessionId();
         expectError(() -> service.submitMove(id, "X", 2, 2), ErrorCode.NOT_YOUR_TURN,
             "human should not submit moves for the AI");
+    }
+
+    private static void testPvaiIgnoresPlayer2Name() {
+        GameService service = newService();
+        GameSession created = service.createGame("PVAI", "Alice", "X", "Bad Name!");
+        check("Alice".equals(created.getPlayerBySymbol(Symbol.X).getName()), "human name should be kept");
+        check("Computer".equals(created.getPlayerBySymbol(Symbol.O).getName()),
+            "PvAI should ignore the Player 2 name on create");
+        check(created.getPlayerBySymbol(Symbol.O).isComputer(), "O should be the computer");
+
+        GameSession updated = service.configurePlayers(created.getSessionId(), "Bob", "O", "Bad Name!");
+        check("Bob".equals(updated.getPlayerBySymbol(Symbol.O).getName()), "human O should be renamed");
+        check("Computer".equals(updated.getPlayerBySymbol(Symbol.X).getName()),
+            "PvAI should ignore the Player 2 name on configure");
+        check(updated.getBoard().get(0, 0) == Symbol.X, "computer X should open automatically after configure");
+        check(updated.getCurrentTurn() == Symbol.O, "turn should pass to human O after the AI opener");
     }
 
     private static void testConfigurePlayers() {
