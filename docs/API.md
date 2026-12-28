@@ -121,7 +121,7 @@ Serialized by `JsonUtil.errorJson` with the matching HTTP status code from `Erro
 | `MALFORMED_REQUEST` | 400 | Missing/invalid JSON, required fields, non-string string fields, trailing data, body over 16 KB, or JSON nested deeper than 64 levels |
 | `INVALID_MODE` | 400 | Mode is not `PVP` or `PVAI` |
 | `INVALID_SYMBOL` | 400 | Symbol is not `X` or `O` |
-| `INVALID_NAME` | 400 | Name invalid (`1–20` chars `[A-Za-z0-9 _-]`) or duplicate |
+| `INVALID_NAME` | 400 | Name invalid (`1–20` characters; letters, digits, spaces, `-`, `_`) or duplicate. Letters/digits are Unicode-aware (`Character.isLetterOrDigit`), so names such as `José`, `张伟`, or `Ahmed شريف` are accepted; combining marks, emoji, and punctuation are rejected |
 | `CELL_OUT_OF_RANGE` | 400 | Row/col outside `0..2` |
 | `GAME_NOT_FOUND` | 404 | Unknown or expired `sessionId` |
 | `UNSUPPORTED_OPERATION` | 404 | Unknown `/api/*` endpoint (JSON + CORS fallback) or non-`POST` method |
